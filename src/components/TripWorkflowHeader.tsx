@@ -14,6 +14,7 @@ import {
   ChevronDown,
   Map as MapIcon,
   LocateFixed,
+  Bookmark,
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { ALL_REGIONS, WorldRegion } from '../data/destinations';
@@ -40,6 +41,8 @@ interface TripWorkflowHeaderProps {
   onUpdateTravelersCount?: (count: number) => void;
   selectedDestinations?: Destination[];
   onRemoveDestination?: (dest: Destination) => void;
+  onSaveTrip?: () => void;
+  isSavingTrip?: boolean;
 }
 
 const QUICK_STARTING_HUBS = [
@@ -74,8 +77,10 @@ export const TripWorkflowHeader: React.FC<TripWorkflowHeaderProps> = ({
   onUpdateTravelersCount,
   selectedDestinations = [],
   onRemoveDestination,
+  onSaveTrip,
+  isSavingTrip = false,
 }) => {
-  const { currencySymbol } = useLanguage();
+  const { currencySymbol, t } = useLanguage();
 
   const [travelDate, setTravelDate] = useState<string>(() => {
     const d = new Date();
@@ -225,7 +230,7 @@ export const TripWorkflowHeader: React.FC<TripWorkflowHeaderProps> = ({
                 className="w-full text-left focus:outline-none group"
               >
                 <span className="block text-[11px] font-medium text-[#858B84] mb-0.5">
-                  Where are you starting?
+                  {t('whereStarting', 'Where are you starting?')}
                 </span>
                 <span className="flex items-center justify-between gap-2 text-sm font-medium text-[#343A36] truncate">
                   <span className="inline-flex items-center gap-1.5 truncate">
@@ -327,13 +332,13 @@ export const TripWorkflowHeader: React.FC<TripWorkflowHeaderProps> = ({
                 className="w-full text-left focus:outline-none"
               >
                 <span className="block text-[11px] font-medium text-[#858B84] mb-0.5">
-                  Where do you want to go?
+                  {t('whereGoing', 'Where do you want to go?')}
                 </span>
                 <span className="flex items-center justify-between gap-2 text-sm font-medium text-[#343A36] truncate">
                   <span className="inline-flex items-center gap-1.5 truncate">
                     <MapPin className="w-3.5 h-3.5 text-[#D68B65] shrink-0" />
                     <span className="truncate">
-                      {selectedRegion ? selectedRegion.name : 'Choose destination'}
+                      {selectedRegion ? selectedRegion.name : t('discoverSomewhereWonderful', 'Choose destination')}
                     </span>
                   </span>
                   <ChevronDown className="w-3.5 h-3.5 text-[#858B84] shrink-0" />
@@ -389,7 +394,7 @@ export const TripWorkflowHeader: React.FC<TripWorkflowHeaderProps> = ({
             {/* 3. Travel Date */}
             <div className="px-4 py-3">
               <label className="block text-[11px] font-medium text-[#858B84] mb-0.5" htmlFor="nj-travel-date">
-                When are you travelling?
+                {t('whenTravelling', 'When are you travelling?')}
               </label>
               <div className="flex items-center gap-1.5">
                 <Calendar className="w-3.5 h-3.5 text-[#858B84] shrink-0" />
@@ -406,7 +411,7 @@ export const TripWorkflowHeader: React.FC<TripWorkflowHeaderProps> = ({
             {/* 4. Duration Days */}
             <div className="px-4 py-3">
               <label className="block text-[11px] font-medium text-[#858B84] mb-0.5" htmlFor="nj-trip-days">
-                How many days?
+                {t('howManyDays', 'How many days?')}
               </label>
               <div className="flex items-center gap-1.5">
                 <Clock className="w-3.5 h-3.5 text-[#858B84] shrink-0" />
@@ -428,7 +433,7 @@ export const TripWorkflowHeader: React.FC<TripWorkflowHeaderProps> = ({
             {/* 5. Travellers */}
             <div className="px-4 py-3">
               <label className="block text-[11px] font-medium text-[#858B84] mb-0.5" htmlFor="nj-travellers">
-                How many travellers?
+                {t('howManyTravelers', 'How many travellers?')}
               </label>
               <div className="flex items-center gap-1.5">
                 <Users className="w-3.5 h-3.5 text-[#858B84] shrink-0" />
@@ -450,7 +455,7 @@ export const TripWorkflowHeader: React.FC<TripWorkflowHeaderProps> = ({
             {/* 6. Budget */}
             <div className="px-4 py-3">
               <label className="block text-[11px] font-medium text-[#858B84] mb-0.5" htmlFor="nj-budget">
-                What&apos;s your budget?
+                {t('whatsYourBudget', "What's your budget?")}
               </label>
               <div className="flex items-center gap-1">
                 <Wallet className="w-3.5 h-3.5 text-[#858B84] shrink-0 mr-0.5" />
@@ -478,7 +483,9 @@ export const TripWorkflowHeader: React.FC<TripWorkflowHeaderProps> = ({
                 onClick={handlePrimaryPlanClick}
                 className="w-full xl:w-auto px-6 py-3 rounded-xl bg-[#243C32] hover:bg-[#1B2E26] text-[#FFFFFF] text-sm font-medium transition-colors whitespace-nowrap"
               >
-                {itemsInPlanCount > 0 ? `Plan my trip (${itemsInPlanCount})` : 'Plan my trip'}
+                {itemsInPlanCount > 0
+                  ? `${t('planMyTrip', 'Plan my trip')} (${itemsInPlanCount})`
+                  : t('planMyTrip', 'Plan my trip')}
               </button>
             </div>
           </div>
@@ -490,7 +497,7 @@ export const TripWorkflowHeader: React.FC<TripWorkflowHeaderProps> = ({
             {itemsInPlanCount > 0 ? (
               <span className="text-[#343A36]">
                 <strong className="font-semibold text-[#243C32]">{itemsInPlanCount}</strong>{' '}
-                {itemsInPlanCount === 1 ? 'stop' : 'stops'} planned
+                {itemsInPlanCount === 1 ? 'stop' : 'stops'} {t('stopsPlanned', 'planned')}
                 {totalEstimatedCost > 0 && (
                   <>
                     {' '}
@@ -515,13 +522,24 @@ export const TripWorkflowHeader: React.FC<TripWorkflowHeaderProps> = ({
           </div>
 
           <div className="flex items-center gap-4">
+            {itemsInPlanCount > 0 && onSaveTrip && (
+              <button
+                type="button"
+                onClick={onSaveTrip}
+                disabled={isSavingTrip}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#243C32]/10 text-[#243C32] font-semibold hover:bg-[#243C32]/20 transition-colors"
+              >
+                <Bookmark className="w-3.5 h-3.5" />
+                <span>{isSavingTrip ? 'Saving...' : t('saveTrip', 'Save trip')}</span>
+              </button>
+            )}
             {onFocusStartingPointOnMap && (
               <button
                 type="button"
                 onClick={onFocusStartingPointOnMap}
                 className="hover:text-[#343A36] transition-colors"
               >
-                Focus origin on map
+                {t('focusOriginOnMap', 'Focus origin on map')}
               </button>
             )}
             {onAutoFillPlan && (
@@ -531,7 +549,7 @@ export const TripWorkflowHeader: React.FC<TripWorkflowHeaderProps> = ({
                 className="inline-flex items-center gap-1 text-[#243C32] font-medium hover:underline"
               >
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>Auto-fill route</span>
+                <span>{t('autoFillRoute', 'Auto-fill route')}</span>
               </button>
             )}
             {itemsInPlanCount > 0 && onClearItinerary && (
@@ -541,7 +559,7 @@ export const TripWorkflowHeader: React.FC<TripWorkflowHeaderProps> = ({
                 className="inline-flex items-center gap-1 text-[#858B84] hover:text-[#D68B65] transition-colors"
               >
                 <Trash2 className="w-3.5 h-3.5" />
-                <span>Reset plan</span>
+                <span>{t('resetPlan', 'Reset plan')}</span>
               </button>
             )}
           </div>

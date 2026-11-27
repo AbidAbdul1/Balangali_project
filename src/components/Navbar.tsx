@@ -73,12 +73,26 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenAuth,
   onLogout,
 }) => {
-  const { language, setLanguage, currency, setCurrency } = useLanguage();
+  const { language, setLanguage, currency, setCurrency, t } = useLanguage();
   const [moreOpen, setMoreOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const moreRef = useRef<HTMLDivElement | null>(null);
   const userMenuRef = useRef<HTMLDivElement | null>(null);
+
+  const getTabLabel = (id: NavTabId): string => {
+    switch (id) {
+      case 'explore': return t('explore', 'Explore');
+      case 'nearby': return t('nearby', 'Nearby');
+      case 'recommendations': return t('aiPlanner', 'AI Planner');
+      case 'itinerary': return t('myTrips', 'My Trips');
+      case 'assistant': return t('travelAdvisor', 'Travel Advisor');
+      case 'budget': return t('groupAndSplit', 'Group & Split');
+      case 'vault': return t('travelVault', 'Travel Vault');
+      case 'saved': return t('savedTrips', 'Saved Trips');
+      default: return id;
+    }
+  };
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -132,7 +146,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     : 'text-[#858B84] hover:text-[#343A36]'
                 }`}
               >
-                {item.label}
+                {getTabLabel(item.id)}
                 {isActive && (
                   <span className="absolute left-0 right-0 bottom-0 h-[2px] bg-[#243C32] rounded-full" />
                 )}
@@ -149,7 +163,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-medium text-[#343A36] hover:bg-[#FFFFFF] transition-colors"
           >
             <Bookmark className="w-4 h-4 text-[#243C32]" />
-            <span>Saved Trips</span>
+            <span>{t('savedTrips', 'Saved Trips')}</span>
             {savedTripsCount > 0 && (
               <span className="text-xs font-semibold text-[#D68B65]">({savedTripsCount})</span>
             )}
@@ -165,7 +179,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             }`}
           >
             <Users className="w-4 h-4" />
-            <span>Group & Split</span>
+            <span>{t('groupAndSplit', 'Group & Split')}</span>
           </button>
 
           {/* More Utilities Menu */}
@@ -181,7 +195,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               }`}
             >
               <MoreHorizontal className="w-4 h-4" />
-              <span>More</span>
+              <span>{t('more', 'More')}</span>
               <ChevronDown className={`w-3.5 h-3.5 transition-transform ${moreOpen ? 'rotate-180' : ''}`} />
             </button>
 
@@ -194,7 +208,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 >
                   <ShieldCheck className="w-4 h-4 text-[#243C32]" />
                   <div>
-                    <div className="font-medium">Travel Vault</div>
+                    <div className="font-medium">{t('travelVault', 'Travel Vault')}</div>
                     <div className="text-xs text-[#858B84]">Documents & reminders</div>
                   </div>
                 </button>
@@ -210,7 +224,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   >
                     <Briefcase className="w-4 h-4 text-[#243C32]" />
                     <div>
-                      <div className="font-medium">Packing Checklist</div>
+                      <div className="font-medium">{t('packingList', 'Packing Checklist')}</div>
                       <div className="text-xs text-[#858B84]">Weather-aware essentials</div>
                     </div>
                   </button>
@@ -227,7 +241,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   >
                     <FileDown className="w-4 h-4 text-[#D68B65]" />
                     <div>
-                      <div className="font-medium">Export Trip PDF</div>
+                      <div className="font-medium">{t('exportPdf', 'Export Trip PDF')}</div>
                       <div className="text-xs text-[#858B84]">Printable offline itinerary</div>
                     </div>
                   </button>
@@ -237,7 +251,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
                 <div className="px-4 py-2 flex items-center justify-between gap-3">
                   <span className="inline-flex items-center gap-2 text-xs font-medium text-[#858B84]">
-                    <Coins className="w-3.5 h-3.5" /> Currency
+                    <Coins className="w-3.5 h-3.5" /> {t('currency', 'Currency')}
                   </span>
                   <select
                     aria-label="Select currency"
@@ -255,7 +269,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
                 <div className="px-4 py-2 flex items-center justify-between gap-3">
                   <span className="inline-flex items-center gap-2 text-xs font-medium text-[#858B84]">
-                    <Globe className="w-3.5 h-3.5" /> Language
+                    <Globe className="w-3.5 h-3.5" /> {t('language', 'Language')}
                   </span>
                   <select
                     aria-label="Select language"
@@ -283,7 +297,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       className="w-full px-4 py-2 text-left text-xs font-medium text-[#858B84] hover:text-[#343A36] hover:bg-[#F7F5EF] flex items-center gap-2.5"
                     >
                       <Activity className="w-3.5 h-3.5" />
-                      <span>System Diagnostics</span>
+                      <span>{t('systemDiagnostics', 'System Diagnostics')}</span>
                     </button>
                   </>
                 )}
@@ -330,7 +344,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     className="w-full px-4 py-2.5 text-left text-xs text-[#343A36] hover:bg-[#F7F5EF] flex items-center gap-2.5"
                   >
                     <ShieldCheck className="w-3.5 h-3.5 text-[#243C32]" />
-                    <span>Travel Vault & Documents</span>
+                    <span>{t('travelVault', 'Travel Vault & Documents')}</span>
                   </button>
 
                   <button
@@ -343,7 +357,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     className="w-full px-4 py-2.5 text-left text-xs text-[#343A36] hover:bg-[#F7F5EF] flex items-center gap-2.5"
                   >
                     <Bookmark className="w-3.5 h-3.5 text-[#243C32]" />
-                    <span>My Saved Trips ({savedTripsCount})</span>
+                    <span>{t('mySavedTrips', 'My Saved Trips')} ({savedTripsCount})</span>
                   </button>
 
                   <div className="my-1 border-t border-[#E6E2D8]" />
@@ -357,7 +371,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     className="w-full px-4 py-2.5 text-left text-xs font-semibold text-[#D68B65] hover:bg-[#D68B65]/10 flex items-center gap-2.5"
                   >
                     <LogOut className="w-3.5 h-3.5" />
-                    <span>Sign Out</span>
+                    <span>{t('signOut', 'Sign Out')}</span>
                   </button>
                 </div>
               )}
@@ -369,7 +383,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-[#243C32] hover:bg-[#1B2E26] text-[#FFFFFF] shadow-sm hover:shadow transition-all ml-1"
             >
               <User className="w-3.5 h-3.5" />
-              <span>Sign Up / Log In</span>
+              <span>{t('signUpLogIn', 'Sign Up / Log In')}</span>
             </button>
           )}
         </div>
@@ -399,7 +413,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   isActive ? 'bg-[#243C32] text-[#FFFFFF]' : 'text-[#343A36] hover:bg-[#FFFFFF]'
                 }`}
               >
-                {item.label}
+                {getTabLabel(item.id)}
               </button>
             );
           })}
@@ -410,7 +424,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               activeTab === 'budget' ? 'bg-[#243C32] text-[#FFFFFF]' : 'text-[#343A36] hover:bg-[#FFFFFF]'
             }`}
           >
-            Group & Budget Split
+            {t('groupAndSplit', 'Group & Budget Split')}
           </button>
           <button
             type="button"
@@ -421,7 +435,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             }}
             className="w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-[#343A36] hover:bg-[#FFFFFF]"
           >
-            Saved Trips ({savedTripsCount})
+            {t('savedTrips', 'Saved Trips')} ({savedTripsCount})
           </button>
           <div className="pt-2 border-t border-[#E6E2D8] grid grid-cols-2 gap-2">
             <button
@@ -429,7 +443,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               onClick={() => navigate('vault')}
               className="px-3 py-2 rounded-xl text-xs font-medium text-[#343A36] bg-[#FFFFFF] border border-[#E6E2D8]"
             >
-              Travel Vault
+              {t('travelVault', 'Travel Vault')}
             </button>
             {onOpenPacking && (
               <button
@@ -440,7 +454,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 }}
                 className="px-3 py-2 rounded-xl text-xs font-medium text-[#343A36] bg-[#FFFFFF] border border-[#E6E2D8]"
               >
-                Packing List
+                {t('packingList', 'Packing List')}
               </button>
             )}
             {onOpenDiagnostics && (
@@ -452,7 +466,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 }}
                 className="px-3 py-2 rounded-xl text-xs font-medium text-[#858B84] bg-[#FFFFFF] border border-[#E6E2D8]"
               >
-                Diagnostics
+                {t('systemDiagnostics', 'Diagnostics')}
               </button>
             )}
             {onExportPdf && (
@@ -464,7 +478,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 }}
                 className="px-3 py-2 rounded-xl text-xs font-medium text-[#243C32] bg-[#FFFFFF] border border-[#E6E2D8]"
               >
-                Export PDF
+                {t('exportPdf', 'Export PDF')}
               </button>
             )}
           </div>
@@ -499,7 +513,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   className="px-2.5 py-1.5 text-[#D68B65] hover:bg-[#D68B65]/10 rounded-lg text-xs flex items-center gap-1 font-semibold"
                 >
                   <LogOut className="w-3.5 h-3.5" />
-                  <span>Exit</span>
+                  <span>{t('signOut', 'Sign Out')}</span>
                 </button>
               </div>
             ) : (
@@ -512,7 +526,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 className="w-full py-2.5 px-4 rounded-xl text-xs font-semibold bg-[#243C32] text-[#FFFFFF] flex items-center justify-center gap-2 shadow-sm"
               >
                 <User className="w-3.5 h-3.5" />
-                <span>Sign Up / Log In</span>
+                <span>{t('signUpLogIn', 'Sign Up / Log In')}</span>
               </button>
             )}
           </div>

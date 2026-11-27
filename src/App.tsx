@@ -875,6 +875,8 @@ export default function App() {
           }}
           selectedDestinations={plannedDestinations}
           onRemoveDestination={(dest) => handleAddToItinerary(dest)}
+          onSaveTrip={handleSaveItinerary}
+          isSavingTrip={isSavingTrip}
         />
 
         <AnimatePresence mode="wait">
@@ -1489,9 +1491,11 @@ export default function App() {
               onNotify={(msg) => showToast(msg)}
               onJoinSharedTrip={(joinedTrip) => {
                 setItinerary(joinedTrip);
-                setActiveTab('itinerary');
-                const dests = joinedTrip.days.flatMap((d: any) => d.items.map((it: any) => it.destination));
-                fetchCostEstimation(dests);
+                setActiveTab('budget');
+                const dests = (joinedTrip.days || []).flatMap((d: any) => (d.items || []).map((it: any) => it.destination));
+                if (dests.length > 0) {
+                  fetchCostEstimation(dests);
+                }
                 showToast(`Synced with group trip "${joinedTrip.title}"!`);
               }}
             />
@@ -1618,8 +1622,11 @@ export default function App() {
         onLoadTrip={(trip) => {
           setItinerary(trip);
           setActiveTab('itinerary');
-          const dests = trip.days.flatMap((d: any) => d.items.map((it: any) => it.destination));
-          fetchCostEstimation(dests);
+          const dests = (trip.days || []).flatMap((d: any) => (d.items || []).map((it: any) => it.destination));
+          if (dests.length > 0) {
+            fetchCostEstimation(dests);
+          }
+          setIsSavedTripsModalOpen(false);
           showToast(`Loaded ${trip.title}`);
         }}
         onDeleteTrip={handleDeleteSavedTrip}

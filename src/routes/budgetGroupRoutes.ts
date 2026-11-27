@@ -423,6 +423,24 @@ function ensureTripRoomCode(tripId: string, regenerate = false, tripTitle?: stri
   return { tripId, shareCode, isShared: true };
 }
 
+function ensureHostMember(tripId: string, hostUser?: { id?: string; name?: string; email?: string } | null): void {
+  const countRow = db.prepare('SELECT COUNT(*) as count FROM trip_members WHERE trip_id = ?').get(tripId) as any;
+  if (!countRow || countRow.count === 0) {
+    const hostId = `mem_host_${crypto.randomUUID().slice(0, 8)}`;
+    const hostName = (hostUser?.name || 'Trip Host (You)').trim();
+    const hostEmail = (hostUser?.email || 'host@travelmate.local').trim().toLowerCase();
+    const hostUserId = hostUser?.id || null;
+    const now = new Date().toISOString();
+    try {
+      db.prepare(
+        'INSERT INTO trip_members (id, trip_id, user_id, email, name, role, invited_at) VALUES (?, ?, ?, ?, ?, ?, ?)'
+      ).run(hostId, tripId, hostUserId, hostEmail, hostName, 'owner', now);
+    } catch {
+      // Ignore unique constraint
+    }
+  }
+}
+
 function mapMemberRow(m: any) {
   return {
     id: m.id,
@@ -436,9 +454,10 @@ function mapMemberRow(m: any) {
 }
 
 // Group Trip Members & Sharing
-budgetGroupRouter.get('/trips/:tripId/members', (req: Request, res: Response) => {
+budgetGroupRouter.get('/trips/:tripId/members', optionalAuth, (req: AuthenticatedRequest, res: Response) => {
   const { tripId } = req.params;
   const { shareCode, isShared } = ensureTripRoomCode(tripId);
+  ensureHostMember(tripId, req.user);
   const members = db.prepare('SELECT * FROM trip_members WHERE trip_id = ? ORDER BY invited_at ASC').all(tripId) as any[];
   return res.json({
     success: true,
@@ -453,6 +472,7 @@ budgetGroupRouter.post('/trips/:tripId/room-code', optionalAuth, (req: Authentic
   const regenerate = Boolean(req.body?.regenerate);
   const title = typeof req.body?.title === 'string' ? req.body.title : undefined;
   const { shareCode, isShared } = ensureTripRoomCode(tripId, regenerate, title);
+  ensureHostMember(tripId, req.user);
   const members = db.prepare('SELECT * FROM trip_members WHERE trip_id = ? ORDER BY invited_at ASC').all(tripId) as any[];
   return res.json({
     success: true,
@@ -461,6 +481,27 @@ budgetGroupRouter.post('/trips/:tripId/room-code', optionalAuth, (req: Authentic
     isShared,
     members: members.map(mapMemberRow),
   });
+});
+
+budgetGroupRouter.post('/trips/:tripId/sync-itinerary', optionalAuth, (req: AuthenticatedRequest, res: Response) => {
+  const { tripId } = req.params;
+  const itinerary = req.body?.itinerary;
+  if (!itinerary) {
+    return res.status(400).json({ success: false, error: 'Itinerary object is required.' });
+  }
+  const now = new Date().toISOString();
+  const existing = db.prepare('SELECT id, share_code FROM trips WHERE id = ?').get(tripId) as any;
+  if (existing) {
+    db.prepare('UPDATE trips SET title = ?, trip_json = ?, updated_at = ? WHERE id = ?')
+      .run(itinerary.title || 'Group Trip', JSON.stringify(itinerary), now, tripId);
+  } else {
+    const shareCode = createUniqueRoomCode();
+    db.prepare(
+      'INSERT INTO trips (id, owner_id, title, trip_json, is_shared, share_code, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+    ).run(tripId, req.user?.id || null, itinerary.title || 'Group Trip', JSON.stringify(itinerary), 1, shareCode, now, now);
+  }
+  ensureHostMember(tripId, req.user);
+  return res.json({ success: true, message: 'Trip synced successfully.' });
 });
 
 budgetGroupRouter.post('/trips/:tripId/members', optionalAuth, (req: AuthenticatedRequest, res: Response) => {
@@ -520,6 +561,8 @@ budgetGroupRouter.post('/trips/join/:shareCode', optionalAuth, (req: Authenticat
   if (!trip) {
     return res.status(404).json({ success: false, error: 'Room code not found. Double-check the 6-character code and try again.' });
   }
+
+  ensureHostMember(trip.id, null);
 
   const memberName = (String(req.body?.name || '').trim() || req.user?.name || 'Guest Traveller').trim();
   const slug = memberName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'guest';

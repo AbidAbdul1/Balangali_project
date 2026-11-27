@@ -3012,10 +3012,24 @@ app.get('/api/saved-trips', optionalAuth, (req: AuthenticatedRequest, res: Respo
           .all(userId, userId, userEmail || '') as any[])
       : (db.prepare('SELECT trip_json FROM trips WHERE owner_id IS NULL ORDER BY updated_at DESC').all() as any[]);
 
-    const trips = rows.map((r) => JSON.parse(r.trip_json));
+    const trips = rows
+      .map((r) => {
+        try {
+          return JSON.parse(r.trip_json);
+        } catch {
+          return null;
+        }
+      })
+      .filter((t) => {
+        if (!t || !t.id || !t.title) return false;
+        // Exclude empty placeholder rooms generated just for sharing
+        const totalItems = (t.days || []).reduce((acc: number, d: any) => acc + (d.items || []).length, 0);
+        return totalItems > 0 && t.title !== 'Group Trip Room';
+      });
+
     return res.json({ success: true, trips });
   } catch {
-    return res.json({ success: true, trips: savedTrips });
+    return res.json({ success: true, trips: [] });
   }
 });
 

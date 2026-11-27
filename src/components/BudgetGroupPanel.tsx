@@ -26,6 +26,7 @@ import {
   KeyRound,
   ShieldCheck,
 } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 
 const EXPENSE_CATEGORIES: ExpenseCategory[] = [
   'Flights',
@@ -56,6 +57,7 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
   onNotify,
   onJoinSharedTrip,
 }) => {
+  const { t, currencySymbol } = useLanguage();
   const initialTripId = itinerary?.id || 'trip-pilot-vijayawada-classic';
   const [activeTripId, setActiveTripId] = useState<string>(initialTripId);
 
@@ -64,6 +66,17 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
       setActiveTripId(itinerary.id);
     }
   }, [itinerary?.id]);
+
+  // Sync itinerary with SQLite trip record so joined companions immediately receive full itinerary details
+  useEffect(() => {
+    if (itinerary && itinerary.days && itinerary.days.length > 0) {
+      fetch(`/api/trips/${activeTripId}/sync-itinerary`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ itinerary }),
+      }).catch(() => {});
+    }
+  }, [activeTripId, itinerary]);
 
   const durationDays = Math.max(1, itinerary?.days.length || 1);
   const estimatedBudget = customBudgetAmount || itinerary?.totalEstimatedBudgetINR || 4500;
@@ -145,6 +158,10 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
 
   useEffect(() => {
     loadAll(activeTripId);
+    const interval = setInterval(() => {
+      loadAll(activeTripId);
+    }, 2500);
+    return () => clearInterval(interval);
   }, [activeTripId]);
 
   const parsedParticipants = expParticipantsText
@@ -358,7 +375,7 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
             Group Collaboration &amp; Fair Splits
           </p>
           <h2 className="font-display text-3xl font-semibold text-[#343A36] mt-1">
-            Group Trip &amp; Split
+            {t('groupAndSplit', 'Group Trip & Split')}
           </h2>
           <p className="text-sm text-[#858B84] mt-1">
             Generate a Ludo-style Room Code for your companions, share it instantly to any chat app, and balance expenses with zero friction.
@@ -380,9 +397,15 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
       <section className="bg-[#FFFFFF] border border-[#E6E2D8] rounded-3xl p-6 sm:p-8 space-y-6">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-2 max-w-xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#91A995]/15 text-[#243C32] text-xs font-semibold">
-              <KeyRound className="w-3.5 h-3.5" />
-              <span>Trip Room Code (Ludo-Style)</span>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#91A995]/15 text-[#243C32] text-xs font-semibold">
+                <KeyRound className="w-3.5 h-3.5" />
+                <span>Trip Room Code (Ludo-Style)</span>
+              </div>
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#243C32]/10 text-[#243C32] text-xs font-semibold">
+                <span className="w-2 h-2 rounded-full bg-[#243C32] animate-pulse" />
+                <span>{t('liveConnectedRoom', 'Live Connected Room')} · {members.length} {t('travellersOnline', 'Travellers Online')}</span>
+              </div>
             </div>
             <h3 className="font-display text-2xl font-semibold text-[#343A36]">
               Invite friends with a unique Room Code
@@ -396,7 +419,7 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
             <div className="px-5 py-3 rounded-2xl bg-[#F7F5EF] border border-[#E6E2D8] text-center">
               <span className="block text-[10px] font-semibold uppercase tracking-widest text-[#858B84]">
-                Room Code
+                {t('roomCode', 'Room Code')}
               </span>
               <span className="font-mono text-3xl font-extrabold tracking-[0.25em] text-[#243C32]">
                 {shareCode || '······'}
@@ -409,7 +432,7 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
               className="inline-flex items-center justify-center gap-1.5 px-5 py-3 rounded-2xl bg-[#243C32] hover:bg-[#1B2E26] text-[#FFFFFF] text-sm font-medium transition-colors"
             >
               {copiedCode ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-              <span>{copiedCode ? 'Copied' : 'Copy Code'}</span>
+              <span>{copiedCode ? 'Copied' : t('copyCode', 'Copy Code')}</span>
             </button>
           </div>
         </div>
@@ -470,7 +493,7 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
         <div className="pt-4 border-t border-[#E6E2D8] bg-[#F7F5EF] -mx-6 -mb-6 sm:-mx-8 sm:-mb-8 p-5 sm:p-6 rounded-b-3xl">
           <form onSubmit={handleJoinByCode} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
             <span className="text-xs font-semibold text-[#343A36] shrink-0">
-              Have a Room Code?
+              {t('roomCode', 'Room Code')}?
             </span>
             <input
               type="text"
@@ -492,7 +515,7 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
               disabled={isJoining || !joinCodeInput.trim()}
               className="px-5 py-2 rounded-xl bg-[#243C32] hover:bg-[#1B2E26] text-[#FFFFFF] text-xs font-medium transition-colors disabled:opacity-40"
             >
-              {isJoining ? 'Joining...' : 'Join Group'}
+              {isJoining ? '...' : t('joinGroup', 'Join Group')}
             </button>
           </form>
         </div>
@@ -808,19 +831,27 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
             {/* Companion List */}
             {members.length > 0 && (
               <div className="divide-y divide-[#E6E2D8] border-t border-b border-[#E6E2D8]">
-                {members.map((m) => (
-                  <div key={m.id} className="py-2.5 flex items-center justify-between text-xs">
-                    <div>
-                      <span className="font-semibold text-[#343A36]">{m.name}</span>
-                      {m.email && !m.email.endsWith('@room.local') && (
-                        <span className="text-[#858B84] ml-2">{m.email}</span>
-                      )}
+                {members.map((m) => {
+                  const isHost = m.role === 'owner' || m.id.includes('host');
+                  return (
+                    <div key={m.id} className="py-2.5 flex items-center justify-between text-xs">
+                      <div className="flex items-center gap-2">
+                        <span className={`w-2 h-2 rounded-full ${isHost ? 'bg-[#243C32]' : 'bg-[#91A995] animate-pulse'}`} />
+                        <div>
+                          <span className="font-semibold text-[#343A36]">{m.name}</span>
+                          {m.email && !m.email.endsWith('@room.local') && (
+                            <span className="text-[#858B84] ml-2">{m.email}</span>
+                          )}
+                        </div>
+                      </div>
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase ${
+                        isHost ? 'bg-[#243C32] text-[#FFFFFF]' : 'bg-[#F7F5EF] border border-[#E6E2D8] text-[#243C32]'
+                      }`}>
+                        {isHost ? 'Host' : m.role}
+                      </span>
                     </div>
-                    <span className="px-2 py-0.5 rounded-full bg-[#F7F5EF] border border-[#E6E2D8] text-[10px] font-semibold text-[#243C32] uppercase">
-                      {m.role}
-                    </span>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>

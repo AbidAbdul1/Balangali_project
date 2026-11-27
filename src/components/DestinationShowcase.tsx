@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { WorldRegion, ALL_REGIONS } from '../data/destinations';
 import { Heart, Search, ArrowRight, Loader2 } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 
 export interface DestinationShowcaseProps {
   onSelectRegion: (region: WorldRegion) => void;
@@ -81,6 +82,7 @@ export const DestinationShowcase: React.FC<DestinationShowcaseProps> = ({
   onSearchCustomCity,
   isSearching,
 }) => {
+  const { t } = useLanguage();
   const [filterType, setFilterType] = useState<ShowcaseFilterType>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [favorites, setFavorites] = useState<string[]>(() => {
@@ -139,7 +141,7 @@ export const DestinationShowcase: React.FC<DestinationShowcaseProps> = ({
             Thoughtful Travel Planning
           </p>
           <h1 className="font-display text-4xl sm:text-5xl lg:text-[54px] font-semibold leading-[1.06] text-[#343A36]">
-            Discover somewhere wonderful.
+            {t('discoverSomewhereWonderful', 'Discover somewhere wonderful.')}
           </h1>
           <p className="text-base sm:text-lg text-[#858B84] leading-relaxed max-w-xl">
             Curated places, calm day-by-day itineraries, real weather and traffic context, and effortless shared trip rooms — all in one quiet space.

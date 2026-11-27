@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Destination } from '../types/travel';
 import { CATEGORY_FALLBACK_IMAGES } from '../utils/destinationImages';
 import { MapPin, Star, Plus, Check, Search, Loader2, ExternalLink } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 
 interface PopularPlacesProps {
   destinationCity: string;
@@ -29,6 +30,7 @@ export const PopularPlaces: React.FC<PopularPlacesProps> = ({
   onRemoveFromItinerary,
   onSelectPlaceForMap,
 }) => {
+  const { t } = useLanguage();
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [cityInput, setCityInput] = useState(destinationCity);
   const [places, setPlaces] = useState<Destination[]>([]);

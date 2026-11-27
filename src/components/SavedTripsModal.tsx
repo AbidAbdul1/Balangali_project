@@ -2,6 +2,7 @@ import React from 'react';
 import { ItineraryPlan } from '../types/travel';
 import { getDestinationImageUrl, CATEGORY_FALLBACK_IMAGES } from '../utils/destinationImages';
 import { Bookmark, Trash2, ArrowRight, X, MapPin, Wallet } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 
 interface SavedTripsModalProps {
   isOpen: boolean;
@@ -18,6 +19,8 @@ export const SavedTripsModal: React.FC<SavedTripsModalProps> = ({
   onLoadTrip,
   onDeleteTrip,
 }) => {
+  const { t, currencySymbol } = useLanguage();
+
   if (!isOpen) return null;
 
   return (
@@ -27,10 +30,10 @@ export const SavedTripsModal: React.FC<SavedTripsModalProps> = ({
         <div className="px-6 py-5 border-b border-[#E6E2D8] flex items-center justify-between bg-[#F7F5EF]">
           <div>
             <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#91A995] block">
-              Personal Travel Archive
+              {t('personalTravelArchive', 'Personal Travel Archive')}
             </span>
             <h2 className="font-display text-xl font-semibold text-[#343A36]">
-              Saved Trips ({savedTrips.length})
+              {t('mySavedTrips', 'Saved Trips')} ({savedTrips.length})
             </h2>
           </div>
           <button
@@ -49,7 +52,7 @@ export const SavedTripsModal: React.FC<SavedTripsModalProps> = ({
             <div className="text-center py-12 bg-[#FFFFFF] rounded-2xl border border-[#E6E2D8] p-6 space-y-2">
               <Bookmark className="w-8 h-8 text-[#91A995] mx-auto" />
               <p className="font-display text-base font-semibold text-[#343A36]">
-                No saved itineraries yet
+                {t('noSavedTrips', 'No saved itineraries yet')}
               </p>
               <p className="text-xs text-[#858B84] max-w-sm mx-auto">
                 Build your multi-day itinerary in My Trips and click &ldquo;Save trip&rdquo; to access it anytime.
@@ -58,15 +61,26 @@ export const SavedTripsModal: React.FC<SavedTripsModalProps> = ({
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {savedTrips.map((trip) => {
-                const formattedDate = new Date(
-                  trip.updatedAt || trip.createdAt
-                ).toLocaleDateString('en-US', {
-                  month: 'short',
-                  day: 'numeric',
-                  year: 'numeric',
-                });
+                const rawDate = trip.updatedAt || trip.createdAt;
+                const formattedDate = rawDate
+                  ? new Date(rawDate).toLocaleDateString('en-US', {
+                      month: 'short',
+                      day: 'numeric',
+                      year: 'numeric',
+                    })
+                  : 'Recent';
+                const daysCount = trip.days?.length || 0;
+                const totalStops =
+                  trip.totalDestinations ||
+                  trip.days?.reduce((acc, d) => acc + (d.items?.length || 0), 0) ||
+                  0;
+                const originName = trip.startingLocation?.name
+                  ? trip.startingLocation.name.split(',')[0]
+                  : 'Custom Origin';
+                const budget = trip.totalEstimatedBudgetINR || 0;
+
                 const firstDest = trip.days
-                  ?.flatMap((d) => d.items)
+                  ?.flatMap((d) => d.items || [])
                   ?.map((i) => i.destination)?.[0];
                 const coverImg = firstDest
                   ? getDestinationImageUrl(firstDest)
@@ -91,7 +105,7 @@ export const SavedTripsModal: React.FC<SavedTripsModalProps> = ({
                           loading="lazy"
                         />
                         <div className="absolute top-2.5 left-2.5 bg-[#FFFFFF]/90 text-[#343A36] text-[10px] font-semibold px-2.5 py-0.5 rounded-full">
-                          {trip.days.length} {trip.days.length === 1 ? 'Day' : 'Days'} · {trip.totalDestinations} Stops
+                          {daysCount} {daysCount === 1 ? 'Day' : 'Days'} · {totalStops} Stops
                         </div>
                       </div>
 
@@ -105,7 +119,7 @@ export const SavedTripsModal: React.FC<SavedTripsModalProps> = ({
                         </h4>
                         <div className="flex items-center gap-1.5 text-xs text-[#858B84] truncate">
                           <MapPin className="w-3.5 h-3.5 text-[#91A995] shrink-0" />
-                          <span className="truncate">Origin: {trip.startingLocation.name.split(',')[0]}</span>
+                          <span className="truncate">Origin: {originName}</span>
                         </div>
                         <div className="flex items-center justify-between text-xs pt-2 border-t border-[#E6E2D8]">
                           <span className="text-[#858B84] flex items-center gap-1">
@@ -113,7 +127,7 @@ export const SavedTripsModal: React.FC<SavedTripsModalProps> = ({
                             <span>Target Budget:</span>
                           </span>
                           <span className="font-semibold text-[#343A36]">
-                            ₹{trip.totalEstimatedBudgetINR.toLocaleString()}
+                            {currencySymbol}{budget.toLocaleString()}
                           </span>
                         </div>
                       </div>
@@ -125,7 +139,7 @@ export const SavedTripsModal: React.FC<SavedTripsModalProps> = ({
                         type="button"
                         onClick={() => onDeleteTrip(trip.id)}
                         className="p-2 text-[#858B84] hover:text-[#D68B65] rounded-full transition-colors"
-                        title="Delete saved trip"
+                        title={t('deleteSavedTrip', 'Delete saved trip')}
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -138,7 +152,7 @@ export const SavedTripsModal: React.FC<SavedTripsModalProps> = ({
                         }}
                         className="flex-1 py-2 px-4 text-xs font-medium text-[#FFFFFF] bg-[#243C32] hover:bg-[#1B2E26] rounded-full transition-colors flex items-center justify-center gap-1.5"
                       >
-                        <span>Open trip</span>
+                        <span>{t('openTrip', 'Open trip')}</span>
                         <ArrowRight className="w-3.5 h-3.5" />
                       </button>
                     </div>
