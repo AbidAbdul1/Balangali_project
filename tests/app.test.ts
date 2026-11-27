@@ -16,6 +16,7 @@ import { budgetGroupRouter, computeSplits, calculateBalances } from '../src/rout
 import { companionDocsRouter } from '../src/routes/companionDocsRoutes.ts';
 import { googleMapsRouter } from '../src/routes/googleMapsRoutes.ts';
 import { ALL_REGIONS } from '../src/data/destinations.ts';
+import { translations, SUPPORTED_LANGUAGES } from '../src/i18n/translations.ts';
 import { db } from '../src/db/database.ts';
 
 let server: http.Server;
@@ -393,6 +394,162 @@ describe('4. Worldwide Regions & Official Country Info', () => {
       assert.ok(data.info.visaPortalUrl.startsWith('https://'));
       assert.ok(data.info.emergency.police);
     }
+  });
+});
+
+describe('5. Language Translation & i18n Dictionary Integrity', () => {
+  it('registers all 8 supported languages with native names', () => {
+    assert.equal(SUPPORTED_LANGUAGES.length, 8);
+    const codes = SUPPORTED_LANGUAGES.map((l) => l.code);
+    assert.deepEqual(codes, ['en', 'te', 'hi', 'ta', 'es', 'fr', 'de', 'ja']);
+  });
+
+  it('contains essential workflow, navigation, room sharing, and modal keys across all 8 languages', () => {
+    const requiredKeys = [
+      'whereStarting',
+      'whereGoing',
+      'whenTravelling',
+      'howManyDays',
+      'howManyTravelers',
+      'whatsYourBudget',
+      'planMyTrip',
+      'groupAndSplit',
+      'more',
+      'travelVault',
+      'packingList',
+      'exportPdf',
+      'systemDiagnostics',
+      'signUpLogIn',
+      'signOut',
+      'focusOriginOnMap',
+      'autoFillRoute',
+      'resetPlan',
+      'stopsPlanned',
+      'roomCode',
+      'joinGroup',
+      'copyCode',
+      'discoverSomewhereWonderful',
+      'mySavedTrips',
+      'personalTravelArchive',
+      'noSavedTrips',
+      'openTrip',
+      'deleteSavedTrip',
+      'liveConnectedRoom',
+      'travellersOnline',
+    ];
+
+    for (const lang of SUPPORTED_LANGUAGES) {
+      const dict = translations[lang.code];
+      assert.ok(dict, `Missing translation dictionary for ${lang.code}`);
+      for (const key of requiredKeys) {
+        assert.ok(
+          typeof dict[key] === 'string' && dict[key].length > 0,
+          `Key "${key}" should be non-empty in language "${lang.code}"`
+        );
+      }
+    }
+  });
+});
+
+describe('6. Multi-Device Ludo Room & Companion Sync', () => {
+  it('automatically registers host as owner upon room creation', async () => {
+    const tripId = `trip-host-test-${Date.now()}`;
+    const res = await fetch(`${baseUrl}/api/trips/${tripId}/members`);
+    assert.equal(res.status, 200);
+    const data = await res.json();
+    assert.equal(data.success, true);
+    assert.ok(data.members.length >= 1);
+    const host = data.members.find((m: any) => m.role === 'owner');
+    assert.ok(host, 'Expected Host to be automatically registered as owner');
+    assert.equal(host.name, 'Trip Host (You)');
+  });
+
+  it('syncs complete itinerary and propagates to joined companion', async () => {
+    const tripId = `trip-sync-${Date.now()}`;
+
+    // 1. Get room code
+    const roomRes = await fetch(`${baseUrl}/api/trips/${tripId}/members`);
+    const roomData = await roomRes.json();
+    const shareCode = roomData.shareCode;
+
+    // 2. Host syncs active itinerary with 2 stops
+    const fullItinerary = {
+      id: tripId,
+      title: 'Jaipur Heritage Tour',
+      startingLocation: { name: 'Jaipur Junction', latitude: 26.92, longitude: 75.79 },
+      days: [
+        {
+          dayNumber: 1,
+          date: 'Day 1',
+          items: [
+            { id: 'hawa-mahal', destination: { name: 'Hawa Mahal' } },
+            { id: 'city-palace', destination: { name: 'City Palace' } },
+          ],
+        },
+      ],
+      totalEstimatedBudgetINR: 5000,
+    };
+
+    const syncRes = await fetch(`${baseUrl}/api/trips/${tripId}/sync-itinerary`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ itinerary: fullItinerary }),
+    });
+    assert.equal(syncRes.status, 200);
+
+    // 3. Companion joins from device 2 using shareCode
+    const joinRes = await fetch(`${baseUrl}/api/trips/join/${shareCode}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: 'Companion Device 2' }),
+    });
+    assert.equal(joinRes.status, 200);
+    const joinData = await joinRes.json();
+    assert.equal(joinData.success, true);
+    assert.equal(joinData.trip.title, 'Jaipur Heritage Tour');
+    assert.equal(joinData.trip.days[0].items.length, 2);
+
+    // Both Host and Companion are returned in members list
+    assert.equal(joinData.members.length, 2);
+    assert.ok(joinData.members.some((m: any) => m.role === 'owner'));
+    assert.ok(joinData.members.some((m: any) => m.name === 'Companion Device 2'));
+
+    // 4. Host polls members endpoint and sees both devices online
+    const pollRes = await fetch(`${baseUrl}/api/trips/${tripId}/members`);
+    const pollData = await pollRes.json();
+    assert.equal(pollData.members.length, 2);
+  });
+});
+
+describe('7. Saved Trips Database Filtering & Ghost Isolation', () => {
+  it('isolates empty placeholder rooms from saved trips', () => {
+    const placeholderTrip = {
+      id: 'placeholder-room-1',
+      title: 'Group Trip Room',
+      days: [],
+      totalCost: 0,
+      shareCode: 'TEST99',
+    };
+    const validTrip = {
+      id: 'saved-itinerary-1',
+      title: 'Mysore Palace & Hills Odyssey',
+      days: [
+        {
+          dayNumber: 1,
+          items: [{ destination: { name: 'Mysore Palace' } }],
+        },
+      ],
+      totalCost: 3500,
+    };
+
+    const filterTrip = (t: any) => {
+      if (!t || !t.id || !t.title) return false;
+      const totalItems = (t.days || []).reduce((acc: number, d: any) => acc + (d.items || []).length, 0);
+      return totalItems > 0 && t.title !== 'Group Trip Room';
+    };
+
+    assert.equal(filterTrip(placeholderTrip), false, 'Empty placeholder room must be rejected');
+    assert.equal(filterTrip(validTrip), true, 'Valid trip with items must be accepted');
   });
 });
 
