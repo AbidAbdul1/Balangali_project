@@ -166,20 +166,20 @@ export const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({
   const renderModeIcon = (mode?: SegmentTravelMode) => {
     switch (mode) {
       case 'flight':
-        return <Plane className="w-3.5 h-3.5 text-[#243C32]" />;
+        return <Plane className="w-3.5 h-3.5 text-[#166534]" />;
       case 'train':
-        return <Train className="w-3.5 h-3.5 text-[#243C32]" />;
+        return <Train className="w-3.5 h-3.5 text-[#166534]" />;
       case 'transit':
-        return <Bus className="w-3.5 h-3.5 text-[#91A995]" />;
+        return <Bus className="w-3.5 h-3.5 text-teal-600" />;
       case 'auto_rickshaw':
-        return <Compass className="w-3.5 h-3.5 text-[#D68B65]" />;
+        return <Compass className="w-3.5 h-3.5 text-orange-600" />;
       case 'two_wheeler':
-        return <Bike className="w-3.5 h-3.5 text-[#243C32]" />;
+        return <Bike className="w-3.5 h-3.5 text-[#166534]" />;
       case 'walking':
-        return <Footprints className="w-3.5 h-3.5 text-[#91A995]" />;
+        return <Footprints className="w-3.5 h-3.5 text-teal-600" />;
       case 'driving':
       default:
-        return <Car className="w-3.5 h-3.5 text-[#343A36]" />;
+        return <Car className="w-3.5 h-3.5 text-slate-800" />;
     }
   };
 
@@ -205,11 +205,11 @@ export const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({
 
   if (!itinerary || !itinerary.days || itinerary.days.length === 0) {
     return (
-      <div className="py-16 text-center space-y-4 border-t border-b border-[#E6E2D8]">
-        <Calendar className="w-10 h-10 text-[#91A995] mx-auto" />
+      <div className="py-16 text-center space-y-4 bg-white rounded-3xl p-8 border border-slate-200 shadow-xs">
+        <Calendar className="w-10 h-10 text-emerald-700 mx-auto" />
         <div className="space-y-1">
-          <h3 className="font-display text-xl font-semibold text-[#343A36]">Your trip timeline is open</h3>
-          <p className="text-sm text-[#858B84] max-w-md mx-auto">
+          <h3 className="font-display text-xl font-bold text-slate-900">Your trip timeline is open</h3>
+          <p className="text-sm text-slate-600 max-w-md mx-auto">
             Add highlights from Explore or let our planner arrange a relaxed day-by-day route.
           </p>
         </div>
@@ -218,7 +218,7 @@ export const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({
             <button
               type="button"
               onClick={onAutoFillPlan}
-              className="px-5 py-2.5 rounded-full bg-[#243C32] text-[#FFFFFF] text-sm font-medium"
+              className="px-5 py-2.5 rounded-full bg-[#166534] hover:bg-[#14532D] text-white text-sm font-semibold shadow-xs transition-colors"
             >
               Auto-fill sample route
             </button>
@@ -227,7 +227,7 @@ export const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({
             <button
               type="button"
               onClick={onNavigateToExplore}
-              className="text-sm font-medium text-[#243C32] hover:underline"
+              className="text-sm font-semibold text-[#166534] hover:underline"
             >
               Browse destinations
             </button>
@@ -464,13 +464,13 @@ export const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({
   return (
     <div className="space-y-8">
       {/* Editorial Journey Header */}
-      <header className="pb-6 border-b border-[#E6E2D8] flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+      <header className="pb-6 border-b border-slate-200 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
         <div className="space-y-1.5">
-          <p className="text-xs font-medium uppercase tracking-[0.15em] text-[#91A995]">
+          <p className="text-xs font-bold uppercase tracking-[0.15em] text-emerald-800">
             Day-by-Day Route · {itinerary.days.length} {itinerary.days.length === 1 ? 'Day' : 'Days'} · {totalStops} Stops
           </p>
-          <h2 className="font-display text-3xl font-semibold text-[#343A36]">{itinerary.title}</h2>
-          <p className="text-sm text-[#858B84]">
+          <h2 className="font-display text-3xl font-bold text-slate-900">{itinerary.title}</h2>
+          <p className="text-sm text-slate-600">
             Starting from {itinerary.startingLocation.name.split(',')[0]}
             {customBudgetAmount ? ` · Target budget ₹${customBudgetAmount.toLocaleString()}` : ''}
           </p>
@@ -482,7 +482,7 @@ export const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({
             type="button"
             onClick={onSaveItinerary}
             disabled={isSaving}
-            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#243C32] hover:bg-[#1B2E26] text-[#FFFFFF] text-sm font-medium transition-colors"
+            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#166534] hover:bg-[#14532D] text-white text-sm font-semibold shadow-xs transition-colors"
           >
             <Bookmark className="w-4 h-4" />
             <span>{isSaving ? 'Saving...' : 'Save trip'}</span>
@@ -492,9 +492,9 @@ export const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({
             <button
               type="button"
               onClick={onOpenExportSheet}
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#343A36] hover:text-[#243C32]"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-700 hover:text-[#166534] transition-colors"
             >
-              <FileDown className="w-4 h-4 text-[#D68B65]" />
+              <FileDown className="w-4 h-4 text-orange-600" />
               <span>Export PDF</span>
             </button>
           )}
@@ -503,9 +503,9 @@ export const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({
             <button
               type="button"
               onClick={onOpenPackingList}
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#343A36] hover:text-[#243C32]"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-700 hover:text-[#166534] transition-colors"
             >
-              <Shirt className="w-4 h-4 text-[#91A995]" />
+              <Shirt className="w-4 h-4 text-teal-600" />
               <span>Packing</span>
             </button>
           )}
@@ -513,16 +513,16 @@ export const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({
           <button
             type="button"
             onClick={handleCopySchedule}
-            className="inline-flex items-center gap-1.5 text-sm text-[#858B84] hover:text-[#343A36]"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors"
           >
-            {copiedSchedule ? <Check className="w-4 h-4 text-[#243C32]" /> : <Copy className="w-4 h-4" />}
+            {copiedSchedule ? <Check className="w-4 h-4 text-[#166534]" /> : <Copy className="w-4 h-4" />}
             <span>{copiedSchedule ? 'Copied' : 'Copy'}</span>
           </button>
 
           <button
             type="button"
             onClick={handlePrint}
-            className="inline-flex items-center gap-1.5 text-sm text-[#858B84] hover:text-[#343A36]"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors"
           >
             <Printer className="w-4 h-4" />
             <span>Print</span>
@@ -531,7 +531,7 @@ export const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({
       </header>
 
       {/* Underlined Day Selector + Subtle Action Strip */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#E6E2D8] no-print">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 no-print">
         <div className="flex items-center gap-6 overflow-x-auto no-scrollbar">
           {itinerary.days.map((day, idx) => {
             const active = idx === activeDayIndex;
@@ -541,23 +541,23 @@ export const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({
                 type="button"
                 onClick={() => setActiveDayIndex(idx)}
                 className={`relative pb-3 text-sm whitespace-nowrap transition-colors ${
-                  active ? 'text-[#243C32] font-semibold' : 'text-[#858B84] hover:text-[#343A36]'
+                  active ? 'text-[#166534] font-bold' : 'text-slate-600 hover:text-slate-900 font-medium'
                 }`}
               >
                 Day {day.dayNumber}
-                <span className="ml-1.5 text-xs font-normal text-[#858B84]">({day.items.length})</span>
-                {active && <span className="absolute left-0 right-0 bottom-0 h-[2px] bg-[#243C32] rounded-full" />}
+                <span className="ml-1.5 text-xs font-normal text-slate-500">({day.items.length})</span>
+                {active && <span className="absolute left-0 right-0 bottom-0 h-[2.5px] bg-[#166534] rounded-full" />}
               </button>
             );
           })}
         </div>
 
         <div className="flex flex-wrap items-center gap-4 pb-3 text-xs">
-          <div className="inline-flex items-center gap-2 text-[#858B84]">
+          <div className="inline-flex items-center gap-2 text-slate-600 font-medium">
             <button
               type="button"
               onClick={() => setViewDisplayMode('timeline')}
-              className={viewDisplayMode === 'timeline' ? 'text-[#243C32] font-semibold' : 'hover:text-[#343A36]'}
+              className={viewDisplayMode === 'timeline' ? 'text-[#166534] font-bold' : 'hover:text-slate-900'}
             >
               Timeline
             </button>
@@ -565,7 +565,7 @@ export const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({
             <button
               type="button"
               onClick={() => setViewDisplayMode('combined')}
-              className={viewDisplayMode === 'combined' ? 'text-[#243C32] font-semibold' : 'hover:text-[#343A36]'}
+              className={viewDisplayMode === 'combined' ? 'text-[#166534] font-bold' : 'hover:text-slate-900'}
             >
               Timeline + Cost
             </button>
@@ -573,7 +573,7 @@ export const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({
             <button
               type="button"
               onClick={() => setViewDisplayMode('cost_chart')}
-              className={viewDisplayMode === 'cost_chart' ? 'text-[#243C32] font-semibold' : 'hover:text-[#343A36]'}
+              className={viewDisplayMode === 'cost_chart' ? 'text-[#166534] font-bold' : 'hover:text-slate-900'}
             >
               Cost Chart
             </button>
@@ -583,7 +583,7 @@ export const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({
             <button
               type="button"
               onClick={handleUndo}
-              className="inline-flex items-center gap-1 text-[#243C32] font-medium hover:underline"
+              className="inline-flex items-center gap-1 text-[#166534] font-semibold hover:underline"
             >
               <Undo2 className="w-3.5 h-3.5" /> Undo
             </button>
@@ -593,9 +593,9 @@ export const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({
 
       {/* Weather Notice if inclement weather on selected day */}
       {weatherData && weatherData.current.precipitationProbability > 50 && (
-        <div className="flex items-center justify-between gap-4 py-3 px-4 rounded-xl bg-[#D68B65]/12 text-xs text-[#343A36]">
+        <div className="flex items-center justify-between gap-4 py-3 px-4 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 font-medium shadow-xs">
           <span className="inline-flex items-center gap-2">
-            <AlertTriangle className="w-4 h-4 text-[#D68B65]" />
+            <AlertTriangle className="w-4 h-4 text-amber-600" />
             Rain probability is {weatherData.current.precipitationProbability}%. Consider rescheduling outdoor sights.
           </span>
           <button
@@ -604,7 +604,7 @@ export const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({
               setRescheduleScenario('rain');
               setShowRescheduler(true);
             }}
-            className="font-medium text-[#243C32] hover:underline shrink-0"
+            className="font-bold text-amber-800 hover:underline shrink-0"
           >
             Adjust for rain
           </button>
@@ -612,12 +612,12 @@ export const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({
       )}
 
       {/* Day Action Controls Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#858B84] no-print">
+      <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500 no-print">
         <div className="flex flex-wrap items-center gap-4">
           <button
             type="button"
             onClick={() => setShowCustomForm((prev) => !prev)}
-            className="inline-flex items-center gap-1 text-[#243C32] font-medium hover:underline"
+            className="inline-flex items-center gap-1 text-[#166534] font-bold hover:underline"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Add stop or meal</span>
@@ -627,7 +627,7 @@ export const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({
             type="button"
             onClick={handleOptimizeRouteOrder}
             disabled={isOptimizingOrder || currentDay.items.length < 2}
-            className="inline-flex items-center gap-1 hover:text-[#343A36] disabled:opacity-40"
+            className="inline-flex items-center gap-1 text-slate-700 hover:text-slate-950 font-medium disabled:opacity-40"
           >
             <ArrowDownUp className="w-3.5 h-3.5" />
             <span>{isOptimizingOrder ? 'Optimizing...' : 'Optimize stop order'}</span>
@@ -637,16 +637,16 @@ export const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({
             type="button"
             onClick={handleRegenerateDay}
             disabled={isRegenerating}
-            className="inline-flex items-center gap-1 hover:text-[#343A36] disabled:opacity-40"
+            className="inline-flex items-center gap-1 text-slate-700 hover:text-slate-950 font-medium disabled:opacity-40"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${isRegenerating ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${isRegenerating ? 'animate-spin text-[#166534]' : ''}`} />
             <span>{isRegenerating ? 'Refreshing...' : 'Refresh day'}</span>
           </button>
 
           <button
             type="button"
             onClick={() => setShowRescheduler((prev) => !prev)}
-            className="inline-flex items-center gap-1 text-[#D68B65] font-medium hover:underline"
+            className="inline-flex items-center gap-1 text-orange-600 font-bold hover:underline"
           >
             <Sparkles className="w-3.5 h-3.5" />
             <span>Smart reschedule</span>
@@ -657,7 +657,7 @@ export const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({
           <button
             type="button"
             onClick={onClearItinerary}
-            className="inline-flex items-center gap-1 text-[#858B84] hover:text-[#D68B65]"
+            className="inline-flex items-center gap-1 text-slate-500 hover:text-rose-600 transition-colors"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Clear trip</span>
@@ -667,21 +667,21 @@ export const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({
 
       {/* Add Custom Activity Form */}
       {showCustomForm && (
-        <form onSubmit={handleAddCustomActivity} className="p-5 rounded-2xl bg-[#FFFFFF] border border-[#E6E2D8] grid grid-cols-1 sm:grid-cols-4 gap-3 no-print">
+        <form onSubmit={handleAddCustomActivity} className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs grid grid-cols-1 sm:grid-cols-4 gap-3 no-print">
           <input
             type="text"
             required
             placeholder="Lunch, café, or custom stop"
             value={customTitle}
             onChange={(e) => setCustomTitle(e.target.value)}
-            className="sm:col-span-2 px-3 py-2 text-sm bg-[#F7F5EF] border border-[#E6E2D8] rounded-xl text-[#343A36] focus:outline-none focus:border-[#243C32]"
+            className="sm:col-span-2 px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#166534]"
           />
           <input
             type="text"
             value={customTime}
             onChange={(e) => setCustomTime(e.target.value)}
             placeholder="13:00 - 14:00"
-            className="px-3 py-2 text-sm bg-[#F7F5EF] border border-[#E6E2D8] rounded-xl text-[#343A36] focus:outline-none focus:border-[#243C32]"
+            className="px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#166534]"
           />
           <div className="flex items-center gap-2">
             <input
@@ -690,12 +690,12 @@ export const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({
               step={15}
               value={customDuration}
               onChange={(e) => setCustomDuration(Number(e.target.value))}
-              className="w-20 px-2.5 py-2 text-sm bg-[#F7F5EF] border border-[#E6E2D8] rounded-xl text-[#343A36]"
+              className="w-20 px-2.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-medium"
             />
-            <button type="submit" className="flex-1 py-2 px-4 rounded-full bg-[#243C32] text-[#FFFFFF] text-xs font-medium">
+            <button type="submit" className="flex-1 py-2 px-4 rounded-full bg-[#166534] hover:bg-[#14532D] text-white text-xs font-semibold shadow-xs">
               Add
             </button>
-            <button type="button" onClick={() => setShowCustomForm(false)} className="text-[#858B84]">
+            <button type="button" onClick={() => setShowCustomForm(false)} className="text-slate-400 hover:text-slate-700 p-1">
               <X className="w-4 h-4" />
             </button>
           </div>
@@ -704,17 +704,17 @@ export const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({
             placeholder="Optional notes..."
             value={customNotes}
             onChange={(e) => setCustomNotes(e.target.value)}
-            className="sm:col-span-4 px-3 py-2 text-xs bg-[#F7F5EF] border border-[#E6E2D8] rounded-xl text-[#343A36] focus:outline-none"
+            className="sm:col-span-4 px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#166534]"
           />
         </form>
       )}
 
       {/* Smart Rescheduler Panel */}
       {showRescheduler && (
-        <div className="p-5 rounded-2xl bg-[#FFFFFF] border border-[#E6E2D8] space-y-4 no-print">
+        <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4 no-print">
           <div className="flex items-center justify-between">
-            <h4 className="font-display text-base font-semibold text-[#343A36]">Smart Day Rescheduler</h4>
-            <button type="button" onClick={() => setShowRescheduler(false)} className="text-[#858B84]">
+            <h4 className="font-display text-base font-bold text-slate-900">Smart Day Rescheduler</h4>
+            <button type="button" onClick={() => setShowRescheduler(false)} className="text-slate-400 hover:text-slate-700 p-1">
               <X className="w-4 h-4" />
             </button>
           </div>
@@ -722,7 +722,7 @@ export const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({
             <select
               value={rescheduleScenario}
               onChange={(e) => setRescheduleScenario(e.target.value)}
-              className="px-3 py-2 text-sm bg-[#F7F5EF] border border-[#E6E2D8] rounded-xl text-[#343A36]"
+              className="px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-medium"
             >
               <option value="arrived-late">Starting late</option>
               <option value="rain">Rain / indoor fallback</option>
@@ -732,7 +732,7 @@ export const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({
               <select
                 value={delayMinutes}
                 onChange={(e) => setDelayMinutes(Number(e.target.value))}
-                className="px-3 py-2 text-sm bg-[#F7F5EF] border border-[#E6E2D8] rounded-xl text-[#343A36]"
+                className="px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-medium"
               >
                 <option value={60}>+1 hour delay</option>
                 <option value={90}>+1.5 hours delay</option>
@@ -743,19 +743,19 @@ export const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({
               type="button"
               onClick={handlePreviewReschedule}
               disabled={isRescheduling}
-              className="px-4 py-2 rounded-full bg-[#243C32] text-[#FFFFFF] text-xs font-medium"
+              className="px-4 py-2 rounded-full bg-[#166534] hover:bg-[#14532D] text-white text-xs font-semibold shadow-xs"
             >
               {isRescheduling ? 'Simulating...' : 'Preview changes'}
             </button>
           </div>
 
           {reschedulePreview && (
-            <div className="pt-3 border-t border-[#E6E2D8] flex flex-wrap items-center justify-between gap-3">
-              <p className="text-xs text-[#343A36]">{reschedulePreview.summary || 'Ready to apply adjusted timings.'}</p>
+            <div className="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-xs font-semibold text-slate-900">{reschedulePreview.summary || 'Ready to apply adjusted timings.'}</p>
               <button
                 type="button"
                 onClick={handleApplyReschedule}
-                className="px-4 py-1.5 rounded-full bg-[#D68B65] text-[#FFFFFF] text-xs font-medium"
+                className="px-4 py-1.5 rounded-full bg-orange-600 hover:bg-orange-700 text-white text-xs font-semibold shadow-xs"
               >
                 Apply schedule
               </button>
@@ -768,64 +768,64 @@ export const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({
       {viewDisplayMode !== 'cost_chart' && (
         <div className="space-y-4">
           {currentDay.items.length === 0 ? (
-            <p className="py-10 text-sm text-[#858B84] text-center">
+            <p className="py-10 text-sm text-slate-500 text-center">
               No stops scheduled for Day {currentDay.dayNumber} yet. Add stops from Explore or use Add stop above.
             </p>
           ) : (
-            <ol className="relative ml-3 border-l-2 border-[#91A995] pl-7 space-y-6">
+            <ol className="relative ml-4 border-l-2 border-emerald-300 pl-6 space-y-4">
               {currentDay.items.map((item, idx) => {
                 const prevItem = idx > 0 ? currentDay.items[idx - 1] : null;
                 return (
-                  <li key={item.id} className="relative pb-6 border-b border-[#E6E2D8] last:border-b-0">
-                    {/* Sage / Forest Connector Dot */}
+                  <li key={item.id} className="relative">
+                    {/* Connector Dot */}
                     <span
-                      className={`absolute -left-[35px] top-1 w-3.5 h-3.5 rounded-full border-2 border-[#F7F5EF] ${
-                        item.isConfirmed ? 'bg-[#243C32]' : 'bg-[#91A995]'
+                      className={`absolute -left-[31px] top-4 w-3.5 h-3.5 rounded-full border-2 border-white shadow-xs ${
+                        item.isConfirmed ? 'bg-[#166534]' : 'bg-emerald-500'
                       }`}
                     />
 
-                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-                      <div className="space-y-1.5 min-w-0">
-                        <div className="flex flex-wrap items-center gap-3 text-xs">
+                    <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs hover:border-emerald-300 hover:shadow-sm transition-all flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                      <div className="space-y-1.5 min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2.5 text-xs">
                           <button
                             type="button"
                             onClick={() => handleEditTimeSlot(item.id, item.timeSlot)}
-                            className="font-semibold text-[#D68B65] hover:underline inline-flex items-center gap-1"
+                            className="font-bold text-amber-900 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full hover:bg-amber-100 inline-flex items-center gap-1 transition-colors"
                             title="Click to edit time"
                           >
-                            <Clock className="w-3.5 h-3.5" />
+                            <Clock className="w-3.5 h-3.5 text-amber-700" />
                             <span>{item.timeSlot}</span>
                           </button>
 
-                          <span className="text-[#858B84]">{item.durationMin} mins visit</span>
+                          <span className="text-slate-500">{item.durationMin} mins visit</span>
 
                           {item.destination.feeINR > 0 && (
-                            <span className="text-[#343A36] font-medium">₹{item.destination.feeINR} entry</span>
+                            <span className="text-slate-900 font-bold">₹{item.destination.feeINR} entry</span>
                           )}
                         </div>
 
                         <h3
                           onClick={() => onFocusDestination(item.destination)}
-                          className="font-display text-lg font-semibold text-[#343A36] hover:text-[#243C32] cursor-pointer"
+                          className="font-display text-lg font-bold text-slate-900 hover:text-[#166534] cursor-pointer transition-colors"
                         >
                           {item.destination.name}
                         </h3>
 
-                        <p className="text-sm text-[#858B84] line-clamp-2">
+                        <p className="text-sm text-slate-600 line-clamp-2 leading-relaxed">
                           {item.userNotes || item.destination.shortDescription}
                         </p>
 
                         {/* Transit & Route Action */}
-                        <div className="flex flex-wrap items-center gap-4 pt-1 text-xs text-[#858B84]">
+                        <div className="flex flex-wrap items-center gap-3 pt-2 text-xs text-slate-600">
                           <button
                             type="button"
                             onClick={() => handleOpenModeComparison(item, prevItem, currentDay.dayNumber)}
-                            className="inline-flex items-center gap-1.5 text-[#343A36] hover:text-[#243C32] font-medium"
+                            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold transition-colors"
                           >
                             {renderModeIcon(item.travelMode)}
                             <span>{getModeLabel(item.travelMode)}</span>
                             {item.travelDistanceFromPreviousKm ? (
-                              <span className="text-[#858B84] font-normal">
+                              <span className="text-slate-500 font-normal">
                                 · {item.travelDistanceFromPreviousKm.toFixed(1)} km ({item.travelTimeFromPreviousMin || 15} min)
                               </span>
                             ) : null}
@@ -834,9 +834,9 @@ export const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({
                           <button
                             type="button"
                             onClick={() => onFocusDestination(item.destination)}
-                            className="inline-flex items-center gap-1 hover:text-[#343A36]"
+                            className="inline-flex items-center gap-1 text-slate-600 hover:text-[#166534] font-medium transition-colors"
                           >
-                            <MapPin className="w-3.5 h-3.5 text-[#91A995]" />
+                            <MapPin className="w-3.5 h-3.5 text-emerald-600" />
                             <span>Show on map</span>
                           </button>
                         </div>
@@ -849,7 +849,7 @@ export const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({
                           onClick={() => handleToggleConfirm(item.id)}
                           aria-label={item.isConfirmed ? 'Unlock stop' : 'Lock stop'}
                           className={`p-1.5 rounded-full transition-colors ${
-                            item.isConfirmed ? 'text-[#243C32] bg-[#91A995]/20' : 'text-[#858B84] hover:text-[#343A36]'
+                            item.isConfirmed ? 'text-emerald-800 bg-emerald-100' : 'text-slate-400 hover:text-slate-700'
                           }`}
                         >
                           {item.isConfirmed ? <Lock className="w-3.5 h-3.5" /> : <Unlock className="w-3.5 h-3.5" />}
@@ -859,7 +859,7 @@ export const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({
                           onClick={() => handleMoveItem(idx, 'up')}
                           disabled={idx === 0}
                           aria-label="Move stop up"
-                          className="p-1.5 rounded-full text-[#858B84] hover:text-[#343A36] disabled:opacity-30"
+                          className="p-1.5 rounded-full text-slate-400 hover:text-slate-700 disabled:opacity-30"
                         >
                           <ArrowUp className="w-3.5 h-3.5" />
                         </button>
@@ -868,7 +868,7 @@ export const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({
                           onClick={() => handleMoveItem(idx, 'down')}
                           disabled={idx === currentDay.items.length - 1}
                           aria-label="Move stop down"
-                          className="p-1.5 rounded-full text-[#858B84] hover:text-[#343A36] disabled:opacity-30"
+                          className="p-1.5 rounded-full text-slate-400 hover:text-slate-700 disabled:opacity-30"
                         >
                           <ArrowDown className="w-3.5 h-3.5" />
                         </button>
@@ -876,7 +876,7 @@ export const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({
                           type="button"
                           onClick={() => handleRemoveItem(item.id)}
                           aria-label="Remove stop"
-                          className="p-1.5 rounded-full text-[#858B84] hover:text-[#D68B65]"
+                          className="p-1.5 rounded-full text-slate-400 hover:text-rose-600"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -891,7 +891,7 @@ export const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({
       )}
 
       {(viewDisplayMode === 'cost_chart' || viewDisplayMode === 'combined') && (
-        <div className="pt-4 border-t border-[#E6E2D8]">
+        <div className="pt-4 border-t border-slate-200">
           <ItineraryCostPieChart
             itinerary={itinerary}
             activeDayIndex={activeDayIndex}
@@ -917,8 +917,8 @@ export const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({
       )}
 
       {weatherData && weatherData.current.precipitationProbability <= 50 && (
-        <p className="text-xs text-[#858B84] inline-flex items-center gap-1.5">
-          <Sun className="w-3.5 h-3.5 text-[#D68B65]" />
+        <p className="text-xs text-slate-500 inline-flex items-center gap-1.5 font-medium">
+          <Sun className="w-3.5 h-3.5 text-amber-500" />
           Forecast looks comfortable ({weatherData.current.temperatureC}°C, {weatherData.current.weatherDescription}).
         </p>
       )}

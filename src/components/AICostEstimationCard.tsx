@@ -30,8 +30,8 @@ export const AICostEstimationCard: React.FC<AICostEstimationCardProps> = ({
 
   if (isLoading && !estimation) {
     return (
-      <div className="py-8 border-b border-[#E6E2D8] flex items-center gap-2 text-sm text-[#858B84]">
-        <RefreshCw className="w-4 h-4 animate-spin text-[#243C32]" />
+      <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs flex items-center gap-2 text-sm text-slate-500">
+        <RefreshCw className="w-4 h-4 animate-spin text-[#166534]" />
         <span>Calculating trip cost estimate...</span>
       </div>
     );
@@ -81,22 +81,22 @@ export const AICostEstimationCard: React.FC<AICostEstimationCardProps> = ({
   ];
 
   return (
-    <section className="py-6 border-b border-[#E6E2D8] space-y-5">
+    <section className="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs space-y-5">
       {/* Open Editorial Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-medium uppercase tracking-[0.15em] text-[#91A995]">
+          <p className="text-xs font-bold uppercase tracking-[0.15em] text-emerald-800">
             Estimated Trip Cost
           </p>
           <div className="flex flex-wrap items-baseline gap-3 mt-1">
-            <span className="font-display text-3xl sm:text-4xl font-semibold text-[#343A36]">
+            <span className="font-display text-3xl sm:text-4xl font-bold text-slate-900">
               {sym}{Math.round(estimation.totalEstimatedCost).toLocaleString()}
             </span>
-            <span className="text-sm text-[#858B84]">
+            <span className="text-sm font-medium text-slate-500">
               {sym}{Math.round(estimation.costPerPerson).toLocaleString()} per traveller
             </span>
             {customBudgetAmount && customBudgetAmount > 0 && (
-              <span className={`text-xs font-medium ${isOverBudget ? 'text-[#D68B65]' : 'text-[#243C32]'}`}>
+              <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${isOverBudget ? 'bg-orange-50 text-orange-700 border border-orange-200' : 'bg-emerald-50 text-emerald-800 border border-emerald-200'}`}>
                 {isOverBudget
                   ? `Above target (${sym}${customBudgetAmount.toLocaleString()})`
                   : `Within target (${sym}${customBudgetAmount.toLocaleString()})`}
@@ -108,7 +108,7 @@ export const AICostEstimationCard: React.FC<AICostEstimationCardProps> = ({
         {/* Inline Style / Controls */}
         <div className="flex flex-wrap items-center gap-3 text-xs">
           {onUpdateParams && (
-            <div className="inline-flex items-center gap-1 border border-[#E6E2D8] rounded-full bg-[#FFFFFF] p-1">
+            <div className="inline-flex items-center gap-1 border border-slate-300 rounded-full bg-slate-50 p-1">
               {(['budget', 'moderate', 'luxury'] as const).map((style) => (
                 <button
                   key={style}
@@ -116,8 +116,8 @@ export const AICostEstimationCard: React.FC<AICostEstimationCardProps> = ({
                   onClick={() => onUpdateParams({ travelStyle: style })}
                   className={`px-3 py-1 rounded-full capitalize transition-colors ${
                     estimation.travelStyle === style
-                      ? 'bg-[#243C32] text-[#FFFFFF] font-medium'
-                      : 'text-[#858B84] hover:text-[#343A36]'
+                      ? 'bg-[#166534] text-white font-semibold shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900 font-medium'
                   }`}
                 >
                   {style}
@@ -129,7 +129,7 @@ export const AICostEstimationCard: React.FC<AICostEstimationCardProps> = ({
           <button
             type="button"
             onClick={onRefresh}
-            className="p-2 rounded-full text-[#858B84] hover:text-[#243C32]"
+            className="p-2 rounded-full text-slate-500 hover:text-[#166534] hover:bg-slate-50 transition-colors"
             aria-label="Refresh cost estimate"
           >
             <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
@@ -138,9 +138,9 @@ export const AICostEstimationCard: React.FC<AICostEstimationCardProps> = ({
           <button
             type="button"
             onClick={handleCopySummary}
-            className="inline-flex items-center gap-1 text-[#858B84] hover:text-[#343A36]"
+            className="inline-flex items-center gap-1 text-slate-600 hover:text-slate-900 font-medium"
           >
-            {copied ? <Check className="w-3.5 h-3.5 text-[#243C32]" /> : <Copy className="w-3.5 h-3.5" />}
+            {copied ? <Check className="w-3.5 h-3.5 text-[#166534]" /> : <Copy className="w-3.5 h-3.5" />}
             <span>{copied ? 'Copied' : 'Copy'}</span>
           </button>
 
@@ -148,7 +148,7 @@ export const AICostEstimationCard: React.FC<AICostEstimationCardProps> = ({
             <button
               type="button"
               onClick={onOpenExportSheet}
-              className="inline-flex items-center gap-1 text-[#243C32] font-medium hover:underline"
+              className="inline-flex items-center gap-1 text-[#166534] font-semibold hover:underline"
             >
               <FileDown className="w-3.5 h-3.5" />
               <span>Export</span>
@@ -158,7 +158,7 @@ export const AICostEstimationCard: React.FC<AICostEstimationCardProps> = ({
       </div>
 
       {/* Underlined Tabs */}
-      <div className="border-b border-[#E6E2D8] flex items-center gap-6 text-sm">
+      <div className="border-b border-slate-200 flex items-center gap-6 text-sm">
         {[
           { id: 'breakdown' as const, label: 'Breakdown' },
           { id: 'tips' as const, label: 'Practical Notes' },
@@ -169,26 +169,26 @@ export const AICostEstimationCard: React.FC<AICostEstimationCardProps> = ({
             type="button"
             onClick={() => setActiveTab(tab.id)}
             className={`relative pb-2.5 transition-colors ${
-              activeTab === tab.id ? 'text-[#243C32] font-semibold' : 'text-[#858B84] hover:text-[#343A36]'
+              activeTab === tab.id ? 'text-[#166534] font-bold' : 'text-slate-600 hover:text-slate-900 font-medium'
             }`}
           >
             {tab.label}
             {activeTab === tab.id && (
-              <span className="absolute left-0 right-0 bottom-0 h-[2px] bg-[#243C32] rounded-full" />
+              <span className="absolute left-0 right-0 bottom-0 h-[2px] bg-[#166534] rounded-full" />
             )}
           </button>
         ))}
       </div>
 
       {activeTab === 'breakdown' && (
-        <div className="divide-y divide-[#E6E2D8]">
+        <div className="divide-y divide-slate-200">
           {rows.map((row) => (
             <div key={row.label} className="py-3 flex items-center justify-between gap-4 text-sm">
               <div>
-                <div className="font-medium text-[#343A36]">{row.label}</div>
-                <div className="text-xs text-[#858B84]">{row.note}</div>
+                <div className="font-semibold text-slate-900">{row.label}</div>
+                <div className="text-xs text-slate-500">{row.note}</div>
               </div>
-              <div className="font-semibold text-[#343A36] shrink-0">
+              <div className="font-bold text-slate-900 shrink-0">
                 {sym}{Math.round(row.amount).toLocaleString()}
               </div>
             </div>
@@ -197,9 +197,9 @@ export const AICostEstimationCard: React.FC<AICostEstimationCardProps> = ({
       )}
 
       {activeTab === 'tips' && (
-        <div className="space-y-2.5 text-sm text-[#343A36]">
-          <p className="text-[#858B84] leading-relaxed">{estimation.aiSummary}</p>
-          <ul className="space-y-1.5 list-disc pl-5 text-xs text-[#343A36]">
+        <div className="space-y-2.5 text-sm text-slate-900">
+          <p className="text-slate-600 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-200">{estimation.aiSummary}</p>
+          <ul className="space-y-1.5 list-disc pl-5 text-xs text-slate-700">
             {estimation.budgetTips.map((tip, i) => (
               <li key={i}>{tip}</li>
             ))}
@@ -210,26 +210,26 @@ export const AICostEstimationCard: React.FC<AICostEstimationCardProps> = ({
       {activeTab === 'platforms' && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 py-2 text-sm">
           <div>
-            <span className="block text-xs text-[#858B84]">Cab / Uber</span>
-            <span className="font-semibold text-[#343A36]">
+            <span className="block text-xs text-slate-500 font-medium">Cab / Uber</span>
+            <span className="font-bold text-slate-900">
               {sym}{Math.round(estimation.categories.travelCost.platformEstimates?.uber || estimation.categories.travelCost.amount).toLocaleString()}
             </span>
           </div>
           <div>
-            <span className="block text-xs text-[#858B84]">Two-Wheeler / Rapido</span>
-            <span className="font-semibold text-[#343A36]">
+            <span className="block text-xs text-slate-500 font-medium">Two-Wheeler / Rapido</span>
+            <span className="font-bold text-slate-900">
               {sym}{Math.round(estimation.categories.travelCost.platformEstimates?.rapido || estimation.categories.travelCost.amount * 0.45).toLocaleString()}
             </span>
           </div>
           <div>
-            <span className="block text-xs text-[#858B84]">Personal Fuel</span>
-            <span className="font-semibold text-[#343A36]">
+            <span className="block text-xs text-slate-500 font-medium">Personal Fuel</span>
+            <span className="font-bold text-slate-900">
               {sym}{Math.round(estimation.categories.travelCost.platformEstimates?.fuel || estimation.categories.travelCost.amount * 0.6).toLocaleString()}
             </span>
           </div>
           <div>
-            <span className="block text-xs text-[#858B84]">Public Bus / Rail</span>
-            <span className="font-semibold text-[#343A36]">
+            <span className="block text-xs text-slate-500 font-medium">Public Bus / Rail</span>
+            <span className="font-bold text-slate-900">
               {sym}{Math.round(estimation.categories.travelCost.platformEstimates?.publicTransit || estimation.categories.travelCost.amount * 0.25).toLocaleString()}
             </span>
           </div>

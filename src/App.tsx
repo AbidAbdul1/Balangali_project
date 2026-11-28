@@ -813,7 +813,7 @@ export default function App() {
   const plannedDestinations = itinerary ? itinerary.days.flatMap((d) => d.items.map((it) => it.destination)) : [];
 
   return (
-    <div className="min-h-screen w-full overflow-x-hidden bg-[#F7F5EF] flex flex-col text-[#343A36] selection:bg-[#91A995]/20 selection:text-[#243C32]">
+    <div className="min-h-screen w-full overflow-x-hidden bg-[#F8FAFC] flex flex-col text-[#0F172A] selection:bg-[#166534]/15 selection:text-[#166534]">
       {/* Fixed Top Horizontal Navbar */}
       <Navbar
         activeTab={activeTab}
@@ -842,9 +842,9 @@ export default function App() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.96 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed bottom-6 left-6 z-50 bg-[#243C32] text-white px-4 py-2.5 rounded-full shadow-xl border border-white/10 text-xs font-medium flex items-center gap-2.5"
+            className="fixed bottom-6 left-6 z-50 bg-[#166534] text-white px-4 py-2.5 rounded-full shadow-xl border border-emerald-400/20 text-xs font-medium flex items-center gap-2.5"
           >
-            <CheckCircle className="w-4 h-4 text-[#91A995] shrink-0" />
+            <CheckCircle className="w-4 h-4 text-emerald-300 shrink-0" />
             <span>{toastMessage}</span>
           </motion.div>
         )}
@@ -900,23 +900,23 @@ export default function App() {
             ) : (
               <>
                 {/* Active Destination Top Bar */}
-                <div className="bg-[#FFFFFF] border border-[#E6E2D8] rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                   <div className="flex items-center gap-3.5">
-                    <div className="w-10 h-10 rounded-xl bg-[#F7F5EF] border border-[#E6E2D8] text-[#243C32] flex items-center justify-center font-bold text-sm shrink-0">
-                      <MapPin className="w-5 h-5 text-[#243C32]" />
+                    <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 text-[#166534] flex items-center justify-center font-bold text-sm shrink-0">
+                      <MapPin className="w-5 h-5 text-[#166534]" />
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-semibold text-[#243C32] uppercase tracking-wider bg-[#91A995]/15 px-2.5 py-0.5 rounded-full">
+                        <span className="text-[10px] font-bold text-emerald-800 uppercase tracking-wider bg-emerald-100/70 border border-emerald-200 px-2.5 py-0.5 rounded-full">
                           Active Circuit
                         </span>
-                        <span className="text-xs text-[#858B84]">
+                        <span className="text-xs text-slate-500">
                           {destinations.length} popular spots loaded
                         </span>
                       </div>
-                      <h2 className="font-display text-xl sm:text-2xl font-semibold text-[#343A36] flex items-center gap-2 mt-0.5">
+                      <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900 flex items-center gap-2 mt-0.5">
                         <span>{selectedRegion.name}</span>
-                        <span className="text-xs font-normal text-[#858B84]">
+                        <span className="text-xs font-normal text-slate-500">
                           · {selectedRegion.state}
                           {selectedRegion.country ? `, ${selectedRegion.country}` : ''}
                         </span>
@@ -933,16 +933,16 @@ export default function App() {
                         setSelectedDestination(null);
                         setActiveRoute(null);
                       }}
-                      className="flex-1 sm:flex-initial px-4 py-2 text-xs font-medium text-[#343A36] bg-[#FFFFFF] hover:bg-[#F7F5EF] rounded-full border border-[#D8D2C5] transition-colors flex items-center justify-center gap-1.5"
+                      className="flex-1 sm:flex-initial px-4 py-2 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 rounded-full border border-slate-300 shadow-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                     >
-                      <Globe className="w-3.5 h-3.5 text-[#243C32]" />
+                      <Globe className="w-3.5 h-3.5 text-[#166534]" />
                       <span>All Destinations</span>
                     </button>
                     {itemsInPlanCount > 0 && (
                       <button
                         type="button"
                         onClick={() => setActiveTab('itinerary')}
-                        className="flex-1 sm:flex-initial px-4 py-2 text-xs font-medium text-[#FFFFFF] bg-[#243C32] hover:bg-[#1B2E26] rounded-full transition-colors flex items-center justify-center gap-1.5"
+                        className="flex-1 sm:flex-initial px-4 py-2 text-xs font-semibold text-white bg-[#166534] hover:bg-[#14532D] shadow-xs rounded-full transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                       >
                         <span>View Trip Plan ({itemsInPlanCount})</span>
                         <ArrowRight className="w-3.5 h-3.5 text-white" />
@@ -1087,10 +1087,10 @@ export default function App() {
               {/* Right Column: Search, Category Filters & Destination Cards */}
               <div className="lg:col-span-5 space-y-4">
                 {/* Search Bar & Category Filters with Gemini AI Discovery */}
-                <div className="bg-[#FFFFFF] p-5 rounded-2xl border border-[#E6E2D8] space-y-4">
+                <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
                   <div className="flex gap-2">
                     <div className="relative flex-1">
-                      <Search className="w-4 h-4 text-[#858B84] absolute left-3.5 top-3" />
+                      <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
                       <input
                         type="text"
                         value={searchQuery}
@@ -1105,14 +1105,14 @@ export default function App() {
                           }
                         }}
                         placeholder="Search any destination worldwide (Goa, Paris, Tokyo, Jaipur)..."
-                        className="w-full bg-[#F7F5EF] border border-[#E6E2D8] rounded-xl pl-10 pr-3 py-2 text-xs text-[#343A36] focus:outline-none focus:border-[#243C32] placeholder:text-[#858B84]"
+                        className="w-full bg-slate-50 border border-slate-300 rounded-xl pl-10 pr-3 py-2 text-xs text-slate-900 focus:bg-white focus:outline-none focus:border-[#166534] placeholder:text-slate-400"
                       />
                     </div>
                     <button
                       type="button"
                       onClick={() => handleGeminiSearch()}
                       disabled={isAiSearching}
-                      className="px-4 py-2 bg-[#243C32] hover:bg-[#1B2E26] text-[#FFFFFF] rounded-xl text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 shrink-0"
+                      className="px-4 py-2 bg-[#166534] hover:bg-[#14532D] text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 shrink-0 shadow-xs"
                       title="Discover authentic spots with Google Gemini AI"
                     >
                       {isAiSearching ? (
@@ -1122,7 +1122,7 @@ export default function App() {
                         </>
                       ) : (
                         <>
-                          <Sparkles className="w-3.5 h-3.5 text-[#D68B65]" />
+                          <Sparkles className="w-3.5 h-3.5 text-amber-300" />
                           <span>AI Discover</span>
                         </>
                       )}
@@ -1323,7 +1323,7 @@ export default function App() {
               {/* Right Column: Recommendations Results */}
               <div className="lg:col-span-7 xl:col-span-8 space-y-4">
                 {recommendations.length === 0 ? (
-                  <div className="bg-white rounded-3xl border border-[#E8EAF2] p-12 text-center shadow-[0_10px_35px_-10px_rgba(16,24,40,0.05)]">
+                  <div className="bg-white rounded-3xl border border-slate-200 p-12 text-center shadow-xs">
                     <div className="w-14 h-14 rounded-2xl bg-brand-gradient text-white flex items-center justify-center mx-auto mb-4 shadow-lg shadow-[#5145E5]/25">
                       <Sparkles className="w-7 h-7" />
                     </div>
@@ -1483,7 +1483,7 @@ export default function App() {
 
         {/* TAB: BUDGET MANAGER, AI COST OPTIMIZER & GROUP EXPENSE SPLITTING */}
         {activeTab === 'budget' && (
-          <Suspense fallback={<div className="p-10 text-center text-xs text-[#858B84]">Loading Budget &amp; Group Manager...</div>}>
+          <Suspense fallback={<div className="p-10 text-center text-xs text-slate-500">Loading Budget &amp; Group Manager...</div>}>
             <BudgetGroupPanel
               itinerary={itinerary}
               travelersCount={travelersCount}
@@ -1575,19 +1575,19 @@ export default function App() {
       </main>
 
       {/* Natural Journey Footer */}
-      <footer className="bg-[#FFFFFF] border-t border-[#E6E2D8] mt-16 py-10 text-xs text-[#858B84]">
+      <footer className="bg-white border-t border-slate-200 mt-16 py-10 text-xs text-slate-500 shadow-xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-5">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-full bg-[#243C32] text-[#FFFFFF] flex items-center justify-center font-bold">
+            <div className="w-8 h-8 rounded-full bg-[#166534] text-white flex items-center justify-center font-bold shadow-xs">
               <Compass className="w-4 h-4" />
             </div>
             <div>
-              <span className="font-display font-semibold text-sm text-[#343A36] tracking-tight">AI-TravelMate</span>
-              <span className="text-[#858B84] ml-2">· Mindful Travel &amp; Intelligent Discovery</span>
+              <span className="font-display font-bold text-sm text-slate-900 tracking-tight">AI-TravelMate</span>
+              <span className="text-slate-500 ml-2">· Mindful Travel &amp; Intelligent Discovery</span>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#858B84]">
+          <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-500 font-medium">
             <span>Google Places &amp; OpenStreetMap</span>
             <span>·</span>
             <span>Open-Meteo Weather</span>

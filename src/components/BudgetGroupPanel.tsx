@@ -369,15 +369,15 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
   return (
     <div className="space-y-10 py-2">
       {/* Editorial Header */}
-      <div className="pb-6 border-b border-[#E6E2D8] flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div className="pb-6 border-b border-slate-200 flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#91A995]">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-800">
             Group Collaboration &amp; Fair Splits
           </p>
-          <h2 className="font-display text-3xl font-semibold text-[#343A36] mt-1">
+          <h2 className="font-display text-3xl font-bold text-slate-900 mt-1">
             {t('groupAndSplit', 'Group Trip & Split')}
           </h2>
-          <p className="text-sm text-[#858B84] mt-1">
+          <p className="text-sm text-slate-600 mt-1">
             Generate a Ludo-style Room Code for your companions, share it instantly to any chat app, and balance expenses with zero friction.
           </p>
         </div>
@@ -386,42 +386,42 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
           type="button"
           onClick={() => loadAll(activeTripId)}
           disabled={isLoadingAll}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#D8D2C5] text-xs font-medium text-[#343A36] hover:bg-[#FFFFFF] transition-colors shrink-0"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-xs transition-colors shrink-0"
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${isLoadingAll ? 'animate-spin text-[#243C32]' : ''}`} />
+          <RefreshCw className={`w-3.5 h-3.5 ${isLoadingAll ? 'animate-spin text-[#166534]' : ''}`} />
           <span>Refresh data</span>
         </button>
       </div>
 
       {/* SECTION 1: LUDO-STYLE ROOM CODE & MULTI-APP SHARE BANNER */}
-      <section className="bg-[#FFFFFF] border border-[#E6E2D8] rounded-3xl p-6 sm:p-8 space-y-6">
+      <section className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 space-y-6 shadow-sm">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-2 max-w-xl">
             <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#91A995]/15 text-[#243C32] text-xs font-semibold">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">
                 <KeyRound className="w-3.5 h-3.5" />
                 <span>Trip Room Code (Ludo-Style)</span>
               </div>
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#243C32]/10 text-[#243C32] text-xs font-semibold">
-                <span className="w-2 h-2 rounded-full bg-[#243C32] animate-pulse" />
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100/70 border border-emerald-300/60 text-emerald-900 text-xs font-semibold">
+                <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" />
                 <span>{t('liveConnectedRoom', 'Live Connected Room')} · {members.length} {t('travellersOnline', 'Travellers Online')}</span>
               </div>
             </div>
-            <h3 className="font-display text-2xl font-semibold text-[#343A36]">
+            <h3 className="font-display text-2xl font-bold text-slate-900">
               Invite friends with a unique Room Code
             </h3>
-            <p className="text-sm text-[#858B84] leading-relaxed">
+            <p className="text-sm text-slate-600 leading-relaxed">
               No email required. Share this 6-character room code to WhatsApp, Telegram, or any chat app. Friends simply enter the code in their own app to join your trip instantly.
             </p>
           </div>
 
           {/* Prominent 6-Character Room Code Display */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
-            <div className="px-5 py-3 rounded-2xl bg-[#F7F5EF] border border-[#E6E2D8] text-center">
-              <span className="block text-[10px] font-semibold uppercase tracking-widest text-[#858B84]">
+            <div className="px-5 py-3 rounded-2xl bg-emerald-50/80 border-2 border-emerald-300 text-center shadow-xs">
+              <span className="block text-[10px] font-bold uppercase tracking-widest text-emerald-700">
                 {t('roomCode', 'Room Code')}
               </span>
-              <span className="font-mono text-3xl font-extrabold tracking-[0.25em] text-[#243C32]">
+              <span className="font-mono text-3xl font-extrabold tracking-[0.25em] text-emerald-950">
                 {shareCode || '······'}
               </span>
             </div>
@@ -429,7 +429,7 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
             <button
               type="button"
               onClick={handleCopyCode}
-              className="inline-flex items-center justify-center gap-1.5 px-5 py-3 rounded-2xl bg-[#243C32] hover:bg-[#1B2E26] text-[#FFFFFF] text-sm font-medium transition-colors"
+              className="inline-flex items-center justify-center gap-1.5 px-5 py-3 rounded-2xl bg-[#166534] hover:bg-[#14532D] text-white text-sm font-semibold shadow-xs transition-colors"
             >
               {copiedCode ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
               <span>{copiedCode ? 'Copied' : t('copyCode', 'Copy Code')}</span>
@@ -438,15 +438,15 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
         </div>
 
         {/* Multi-App Share Buttons */}
-        <div className="pt-4 border-t border-[#E6E2D8] flex flex-wrap items-center justify-between gap-3">
+        <div className="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-medium text-[#858B84] mr-1">Share code to:</span>
+            <span className="text-xs font-medium text-slate-500 mr-1">Share code to:</span>
 
             {/* Native Web Share API */}
             <button
               type="button"
               onClick={handleShareAllApps}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#243C32] text-[#FFFFFF] text-xs font-medium hover:bg-[#1B2E26] transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#166534] text-white text-xs font-medium hover:bg-[#14532D] shadow-xs transition-colors"
             >
               <Share2 className="w-3.5 h-3.5" />
               <span>Share to All Apps</span>
@@ -457,9 +457,9 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
               href={`https://wa.me/?text=${shareTextEncoded}`}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FFFFFF] border border-[#E6E2D8] text-xs font-medium text-[#343A36] hover:border-[#243C32] transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-slate-300 text-xs font-medium text-slate-700 hover:border-[#166534] hover:text-[#166534] shadow-xs transition-colors"
             >
-              <MessageCircle className="w-3.5 h-3.5 text-[#243C32]" />
+              <MessageCircle className="w-3.5 h-3.5 text-[#166534]" />
               <span>WhatsApp</span>
             </a>
 
@@ -468,31 +468,31 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
               href={`https://t.me/share/url?url=${encodeURIComponent(typeof window !== 'undefined' ? window.location.href : '')}&text=${shareTextEncoded}`}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FFFFFF] border border-[#E6E2D8] text-xs font-medium text-[#343A36] hover:border-[#243C32] transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-slate-300 text-xs font-medium text-slate-700 hover:border-[#166534] hover:text-[#166534] shadow-xs transition-colors"
             >
-              <Send className="w-3.5 h-3.5 text-[#243C32]" />
+              <Send className="w-3.5 h-3.5 text-[#166534]" />
               <span>Telegram</span>
             </a>
 
             {/* SMS */}
             <a
               href={`sms:?body=${shareTextEncoded}`}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FFFFFF] border border-[#E6E2D8] text-xs font-medium text-[#343A36] hover:border-[#243C32] transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-slate-300 text-xs font-medium text-slate-700 hover:border-[#166534] hover:text-[#166534] shadow-xs transition-colors"
             >
-              <Smartphone className="w-3.5 h-3.5 text-[#858B84]" />
+              <Smartphone className="w-3.5 h-3.5 text-slate-500" />
               <span>SMS</span>
             </a>
           </div>
 
-          <div className="text-xs text-[#858B84]">
-            Active Trip ID: <span className="font-mono text-[#343A36]">{activeTripId}</span>
+          <div className="text-xs text-slate-500">
+            Active Trip ID: <span className="font-mono font-semibold text-slate-800">{activeTripId}</span>
           </div>
         </div>
 
         {/* Join Group via Room Code Form */}
-        <div className="pt-4 border-t border-[#E6E2D8] bg-[#F7F5EF] -mx-6 -mb-6 sm:-mx-8 sm:-mb-8 p-5 sm:p-6 rounded-b-3xl">
+        <div className="pt-4 border-t border-slate-200 bg-slate-50 -mx-6 -mb-6 sm:-mx-8 sm:-mb-8 p-5 sm:p-6 rounded-b-3xl">
           <form onSubmit={handleJoinByCode} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-            <span className="text-xs font-semibold text-[#343A36] shrink-0">
+            <span className="text-xs font-semibold text-slate-800 shrink-0">
               {t('roomCode', 'Room Code')}?
             </span>
             <input
@@ -501,19 +501,19 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
               maxLength={8}
               value={joinCodeInput}
               onChange={(e) => setJoinCodeInput(e.target.value.toUpperCase())}
-              className="px-3.5 py-2 rounded-xl bg-[#FFFFFF] border border-[#E6E2D8] text-xs font-mono font-bold tracking-wider text-[#343A36] placeholder-[#858B84] uppercase focus:outline-none focus:border-[#243C32]"
+              className="px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-xs font-mono font-bold tracking-wider text-slate-900 placeholder-slate-400 uppercase focus:outline-none focus:border-[#166534] focus:ring-1 focus:ring-[#166534]"
             />
             <input
               type="text"
               placeholder="Your name (optional)"
               value={joinNameInput}
               onChange={(e) => setJoinNameInput(e.target.value)}
-              className="px-3.5 py-2 rounded-xl bg-[#FFFFFF] border border-[#E6E2D8] text-xs text-[#343A36] placeholder-[#858B84] focus:outline-none focus:border-[#243C32]"
+              className="px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#166534] focus:ring-1 focus:ring-[#166534]"
             />
             <button
               type="submit"
               disabled={isJoining || !joinCodeInput.trim()}
-              className="px-5 py-2 rounded-xl bg-[#243C32] hover:bg-[#1B2E26] text-[#FFFFFF] text-xs font-medium transition-colors disabled:opacity-40"
+              className="px-5 py-2 rounded-xl bg-[#166534] hover:bg-[#14532D] text-white text-xs font-semibold shadow-xs transition-colors disabled:opacity-40"
             >
               {isJoining ? '...' : t('joinGroup', 'Join Group')}
             </button>
@@ -523,58 +523,58 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
 
       {/* SECTION 2: BUDGET KPIs */}
       <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-[#FFFFFF] border border-[#E6E2D8] rounded-2xl p-5 space-y-1">
-          <span className="text-xs font-medium uppercase tracking-wider text-[#858B84]">Estimated Budget</span>
-          <div className="font-display text-2xl font-bold text-[#343A36]">₹{estimatedBudget.toLocaleString()}</div>
-          <p className="text-xs text-[#858B84]">₹{Math.round(estimatedBudget / durationDays).toLocaleString()}/day · ₹{Math.round(estimatedBudget / Math.max(1, travelersCount)).toLocaleString()}/traveller</p>
+        <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-1 shadow-xs">
+          <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Estimated Budget</span>
+          <div className="font-display text-2xl font-bold text-slate-900">₹{estimatedBudget.toLocaleString()}</div>
+          <p className="text-xs text-slate-500">₹{Math.round(estimatedBudget / durationDays).toLocaleString()}/day · ₹{Math.round(estimatedBudget / Math.max(1, travelersCount)).toLocaleString()}/traveller</p>
         </div>
 
-        <div className="bg-[#FFFFFF] border border-[#E6E2D8] rounded-2xl p-5 space-y-1">
-          <span className="text-xs font-medium uppercase tracking-wider text-[#858B84]">Actual Recorded Spend</span>
-          <div className="font-display text-2xl font-bold text-[#243C32]">₹{totalSpent.toLocaleString()}</div>
-          <p className="text-xs text-[#858B84]">{expenses.length} recorded expense(s)</p>
+        <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-1 shadow-xs">
+          <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Actual Recorded Spend</span>
+          <div className="font-display text-2xl font-bold text-emerald-800">₹{totalSpent.toLocaleString()}</div>
+          <p className="text-xs text-slate-500">{expenses.length} recorded expense(s)</p>
         </div>
 
-        <div className="bg-[#FFFFFF] border border-[#E6E2D8] rounded-2xl p-5 space-y-1">
+        <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-1 shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium uppercase tracking-wider text-[#858B84]">Remaining Balance</span>
-            {isOverBudget ? <AlertTriangle className="w-3.5 h-3.5 text-[#D68B65]" /> : <CheckCircle2 className="w-3.5 h-3.5 text-[#243C32]" />}
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Remaining Balance</span>
+            {isOverBudget ? <AlertTriangle className="w-3.5 h-3.5 text-orange-600" /> : <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" />}
           </div>
-          <div className={`font-display text-2xl font-bold ${isOverBudget ? 'text-[#D68B65]' : 'text-[#343A36]'}`}>
+          <div className={`font-display text-2xl font-bold ${isOverBudget ? 'text-orange-600' : 'text-slate-900'}`}>
             ₹{remainingBudget.toLocaleString()}
           </div>
-          <p className="text-xs text-[#858B84]">{isOverBudget ? 'Exceeding planned target' : 'Within budget target'}</p>
+          <p className="text-xs text-slate-500">{isOverBudget ? 'Exceeding planned target' : 'Within budget target'}</p>
         </div>
 
-        <div className="bg-[#FFFFFF] border border-[#E6E2D8] rounded-2xl p-5 space-y-1">
+        <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-1 shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium uppercase tracking-wider text-[#858B84]">Currency Convert</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Currency Convert</span>
             <select
               value={targetCurrency}
               onChange={(e) => setTargetCurrency(e.target.value)}
-              className="text-xs bg-[#F7F5EF] border border-[#E6E2D8] rounded-lg px-2 py-0.5 text-[#343A36]"
+              className="text-xs bg-slate-50 border border-slate-300 rounded-lg px-2 py-0.5 text-slate-900 font-semibold focus:outline-none focus:border-[#166534]"
             >
               {['USD', 'EUR', 'GBP', 'JPY', 'AED', 'SGD', 'THB'].map((c) => (
                 <option key={c} value={c}>{c}</option>
               ))}
             </select>
           </div>
-          <div className="font-display text-2xl font-bold text-[#343A36]">
+          <div className="font-display text-2xl font-bold text-slate-900">
             {rate > 0 ? `${(estimatedBudget * rate).toFixed(2)} ${targetCurrency}` : '—'}
           </div>
-          <p className="text-[11px] text-[#858B84]">{ratesData?.conversionDate || 'Live rates'}</p>
+          <p className="text-[11px] text-slate-500">{ratesData?.conversionDate || 'Live rates'}</p>
         </div>
       </section>
 
       {/* SECTION 3: AI TRIP COST OPTIMIZER */}
-      <section className="bg-[#FFFFFF] border border-[#E6E2D8] rounded-3xl p-6 space-y-4">
+      <section className="bg-white border border-slate-200 rounded-3xl p-6 space-y-4 shadow-sm">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-1.5 text-xs font-medium text-[#243C32]">
-              <Sparkles className="w-3.5 h-3.5 text-[#D68B65]" />
+            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800">
+              <Sparkles className="w-3.5 h-3.5 text-amber-500" />
               <span>AI Trip Cost Optimizer</span>
             </div>
-            <h3 className="font-display text-lg font-semibold text-[#343A36]">
+            <h3 className="font-display text-lg font-bold text-slate-900">
               Simulate Cost, Time &amp; Comfort Tradeoffs
             </h3>
           </div>
@@ -592,10 +592,10 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
                 key={opt.id}
                 type="button"
                 onClick={() => setOptPriority(opt.id)}
-                className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
+                className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${
                   optPriority === opt.id
-                    ? 'bg-[#243C32] text-[#FFFFFF]'
-                    : 'bg-[#F7F5EF] text-[#343A36] hover:bg-[#EFECE4]'
+                    ? 'bg-[#166534] text-white shadow-xs'
+                    : 'bg-slate-100 border border-slate-200 text-slate-700 hover:bg-slate-200'
                 }`}
               >
                 {opt.label}
@@ -606,7 +606,7 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
               type="button"
               onClick={handleRunOptimizer}
               disabled={isOptimizing}
-              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#243C32] text-[#FFFFFF] text-xs font-medium hover:bg-[#1B2E26] transition-colors"
+              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#166534] text-white text-xs font-semibold hover:bg-[#14532D] shadow-xs transition-colors"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isOptimizing ? 'animate-spin' : ''}`} />
               <span>Optimize</span>
@@ -615,10 +615,10 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
         </div>
 
         {optResult && (
-          <div className="pt-4 border-t border-[#E6E2D8] space-y-3">
+          <div className="pt-4 border-t border-slate-200 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <p className="font-medium text-[#343A36]">{optResult.summary}</p>
-              <span className="px-2.5 py-1 rounded-full bg-[#91A995]/20 text-[#243C32] font-semibold">
+              <p className="font-semibold text-slate-900">{optResult.summary}</p>
+              <span className="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 font-bold border border-emerald-200">
                 {optResult.potentialSavingsINR >= 0
                   ? `Est. Savings: ₹${optResult.potentialSavingsINR.toLocaleString()}`
                   : `Delta: +₹${Math.abs(optResult.potentialSavingsINR).toLocaleString()}`}
@@ -627,17 +627,17 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               {optResult.categoryChanges.map((c: any) => (
-                <div key={c.category} className="p-3 rounded-xl bg-[#F7F5EF] border border-[#E6E2D8] text-xs space-y-1">
-                  <span className="text-[#858B84]">{c.category}</span>
-                  <div className="flex items-center gap-2 font-semibold text-[#343A36]">
-                    <span className="line-through text-[#858B84]">₹{c.originalINR}</span>
-                    <ArrowRight className="w-3 h-3 text-[#243C32]" />
+                <div key={c.category} className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
+                  <span className="text-slate-500 font-medium">{c.category}</span>
+                  <div className="flex items-center gap-2 font-bold text-slate-900">
+                    <span className="line-through text-slate-400 font-normal">₹{c.originalINR}</span>
+                    <ArrowRight className="w-3 h-3 text-[#166534]" />
                     <span>₹{c.optimizedINR}</span>
                   </div>
                 </div>
               ))}
             </div>
-            <p className="text-[11px] text-[#858B84]">{optResult.disclaimer}</p>
+            <p className="text-[11px] text-slate-500">{optResult.disclaimer}</p>
           </div>
         )}
       </section>
@@ -647,24 +647,24 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
         {/* Left Column: Expense Tracker & Splitter */}
         <div className="lg:col-span-7 space-y-6">
           <div className="space-y-4">
-            <h3 className="font-display text-xl font-semibold text-[#343A36] flex items-center gap-2">
-              <Wallet className="w-5 h-5 text-[#243C32]" />
+            <h3 className="font-display text-xl font-bold text-slate-900 flex items-center gap-2">
+              <Wallet className="w-5 h-5 text-[#166534]" />
               <span>Record &amp; Split Expense</span>
             </h3>
 
-            <form onSubmit={handleAddExpense} className="p-5 rounded-2xl bg-[#FFFFFF] border border-[#E6E2D8] grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <form onSubmit={handleAddExpense} className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <input
                 type="text"
                 placeholder="Title (e.g. Dinner, Train tickets, Hotel)"
                 value={expTitle}
                 onChange={(e) => setExpTitle(e.target.value)}
-                className="px-3 py-2 rounded-xl bg-[#F7F5EF] border border-[#E6E2D8] text-[#343A36] focus:outline-none focus:border-[#243C32]"
+                className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#166534] focus:ring-1 focus:ring-[#166534]"
               />
 
               <select
                 value={expCategory}
                 onChange={(e) => setExpCategory(e.target.value as ExpenseCategory)}
-                className="px-3 py-2 rounded-xl bg-[#F7F5EF] border border-[#E6E2D8] text-[#343A36] focus:outline-none focus:border-[#243C32]"
+                className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 focus:bg-white focus:outline-none focus:border-[#166534] focus:ring-1 focus:ring-[#166534]"
               >
                 {EXPENSE_CATEGORIES.map((c) => (
                   <option key={c} value={c}>{c}</option>
@@ -678,7 +678,7 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
                 placeholder="Amount (INR)"
                 value={expAmount}
                 onChange={(e) => setExpAmount(e.target.value)}
-                className="px-3 py-2 rounded-xl bg-[#F7F5EF] border border-[#E6E2D8] text-[#343A36] focus:outline-none focus:border-[#243C32]"
+                className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#166534] focus:ring-1 focus:ring-[#166534]"
               />
 
               <input
@@ -686,13 +686,13 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
                 placeholder="Paid by (e.g. You, Aarav)"
                 value={expPaidBy}
                 onChange={(e) => setExpPaidBy(e.target.value)}
-                className="px-3 py-2 rounded-xl bg-[#F7F5EF] border border-[#E6E2D8] text-[#343A36] focus:outline-none focus:border-[#243C32]"
+                className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#166534] focus:ring-1 focus:ring-[#166534]"
               />
 
               <select
                 value={expSplitType}
                 onChange={(e) => setExpSplitType(e.target.value as any)}
-                className="px-3 py-2 rounded-xl bg-[#F7F5EF] border border-[#E6E2D8] text-[#343A36] focus:outline-none focus:border-[#243C32]"
+                className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 focus:bg-white focus:outline-none focus:border-[#166534] focus:ring-1 focus:ring-[#166534]"
               >
                 <option value="equal">Split Equally</option>
                 <option value="custom">Split Custom Amounts (₹)</option>
@@ -704,20 +704,20 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
                 placeholder="Companions (comma-separated names)"
                 value={expParticipantsText}
                 onChange={(e) => setExpParticipantsText(e.target.value)}
-                className="px-3 py-2 rounded-xl bg-[#F7F5EF] border border-[#E6E2D8] text-[#343A36] focus:outline-none focus:border-[#243C32]"
+                className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#166534] focus:ring-1 focus:ring-[#166534]"
               />
 
               {expSplitType !== 'equal' && parsedParticipants.length > 0 && (
                 <div className="sm:col-span-2 grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1">
                   {parsedParticipants.map((p) => (
-                    <label key={p} className="text-[11px] text-[#343A36] flex flex-col gap-1">
-                      <span className="font-medium">{p} ({expSplitType === 'percentage' ? '%' : '₹'})</span>
+                    <label key={p} className="text-[11px] text-slate-800 flex flex-col gap-1">
+                      <span className="font-semibold">{p} ({expSplitType === 'percentage' ? '%' : '₹'})</span>
                       <input
                         type="number"
                         step="0.01"
                         value={expCustomValues[p] || ''}
                         onChange={(e) => setExpCustomValues((prev) => ({ ...prev, [p]: e.target.value }))}
-                        className="px-2 py-1 rounded-lg bg-[#F7F5EF] border border-[#E6E2D8] text-xs text-[#343A36]"
+                        className="px-2 py-1 rounded-lg bg-slate-50 border border-slate-300 text-xs text-slate-900 font-semibold focus:bg-white focus:outline-none focus:border-[#166534]"
                       />
                     </label>
                   ))}
@@ -726,7 +726,7 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
 
               <button
                 type="submit"
-                className="sm:col-span-2 py-2.5 rounded-full bg-[#243C32] hover:bg-[#1B2E26] text-[#FFFFFF] text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-colors"
+                className="sm:col-span-2 py-2.5 rounded-full bg-[#166534] hover:bg-[#14532D] text-white text-xs font-semibold shadow-xs inline-flex items-center justify-center gap-1.5 transition-colors"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Add &amp; Split Expense</span>
@@ -738,7 +738,7 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
           {categoryTotals.length > 0 && (
             <div className="flex flex-wrap gap-2">
               {categoryTotals.map((c) => (
-                <span key={c.category} className="px-3 py-1 rounded-full bg-[#FFFFFF] border border-[#E6E2D8] text-xs text-[#343A36]">
+                <span key={c.category} className="px-3 py-1 rounded-full bg-white border border-slate-200 text-xs text-slate-800 shadow-xs">
                   {c.category}: <strong>₹{c.total.toLocaleString()}</strong>
                 </span>
               ))}
@@ -747,27 +747,27 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
 
           {/* Expense Log List */}
           <div className="space-y-2">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-[#858B84]">Logged Expenses</h4>
+            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">Logged Expenses</h4>
             {expenses.length === 0 ? (
-              <p className="text-xs text-[#858B84] py-4">No expenses recorded for this trip room yet.</p>
+              <p className="text-xs text-slate-500 py-4">No expenses recorded for this trip room yet.</p>
             ) : (
-              <div className="divide-y divide-[#E6E2D8] border-t border-b border-[#E6E2D8]">
+              <div className="divide-y divide-slate-200 border-t border-b border-slate-200">
                 {expenses.map((exp) => (
                   <div key={exp.id} className="py-3 flex items-center justify-between gap-4 text-xs">
                     <div>
-                      <div className="font-medium text-[#343A36]">
-                        {exp.title} <span className="text-[#858B84]">({exp.category})</span>
+                      <div className="font-semibold text-slate-900">
+                        {exp.title} <span className="text-slate-500 font-normal">({exp.category})</span>
                       </div>
-                      <div className="text-[11px] text-[#858B84]">
-                        Paid by <strong>{exp.paidByName}</strong> · {exp.splitType} split ({exp.splits.map((s) => `${s.memberName}: ₹${s.amount}`).join(', ')})
+                      <div className="text-[11px] text-slate-500">
+                        Paid by <strong className="text-slate-800">{exp.paidByName}</strong> · {exp.splitType} split ({exp.splits.map((s) => `${s.memberName}: ₹${s.amount}`).join(', ')})
                       </div>
                     </div>
                     <div className="flex items-center gap-3 shrink-0">
-                      <span className="font-semibold text-[#343A36]">₹{exp.amount.toLocaleString()}</span>
+                      <span className="font-bold text-slate-900">₹{exp.amount.toLocaleString()}</span>
                       <button
                         type="button"
                         onClick={() => handleDeleteExpense(exp.id)}
-                        className="text-[#858B84] hover:text-[#D68B65]"
+                        className="text-slate-400 hover:text-rose-600 p-1"
                         aria-label="Delete expense"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -784,27 +784,27 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
         <div className="lg:col-span-5 space-y-8">
           {/* Companions & Permissions */}
           <div className="space-y-4">
-            <h3 className="font-display text-xl font-semibold text-[#343A36] flex items-center gap-2">
-              <Users className="w-5 h-5 text-[#243C32]" />
+            <h3 className="font-display text-xl font-bold text-slate-900 flex items-center gap-2">
+              <Users className="w-5 h-5 text-[#166534]" />
               <span>Trip Companions</span>
             </h3>
 
             {/* Add Companion without requiring email */}
-            <form onSubmit={handleInviteMember} className="p-5 rounded-2xl bg-[#FFFFFF] border border-[#E6E2D8] space-y-3 text-xs">
+            <form onSubmit={handleInviteMember} className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-3 text-xs">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <input
                   type="text"
                   placeholder="Companion name"
                   value={memberName}
                   onChange={(e) => setMemberName(e.target.value)}
-                  className="px-3 py-2 rounded-xl bg-[#F7F5EF] border border-[#E6E2D8] text-[#343A36] focus:outline-none focus:border-[#243C32]"
+                  className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#166534]"
                 />
                 <input
                   type="email"
                   placeholder="Email (optional)"
                   value={memberEmail}
                   onChange={(e) => setMemberEmail(e.target.value)}
-                  className="px-3 py-2 rounded-xl bg-[#F7F5EF] border border-[#E6E2D8] text-[#343A36] focus:outline-none focus:border-[#243C32]"
+                  className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#166534]"
                 />
               </div>
 
@@ -812,7 +812,7 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
                 <select
                   value={memberRole}
                   onChange={(e) => setMemberRole(e.target.value as any)}
-                  className="px-3 py-2 rounded-xl bg-[#F7F5EF] border border-[#E6E2D8] text-[#343A36]"
+                  className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 font-medium focus:bg-white focus:outline-none focus:border-[#166534]"
                 >
                   <option value="editor">Editor (Can log expenses)</option>
                   <option value="viewer">Viewer (Read-only)</option>
@@ -821,7 +821,7 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
 
                 <button
                   type="submit"
-                  className="flex-1 py-2 rounded-full bg-[#243C32] hover:bg-[#1B2E26] text-[#FFFFFF] text-xs font-medium transition-colors"
+                  className="flex-1 py-2 rounded-full bg-[#166534] hover:bg-[#14532D] text-white text-xs font-semibold shadow-xs transition-colors"
                 >
                   Add Companion
                 </button>
@@ -830,22 +830,22 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
 
             {/* Companion List */}
             {members.length > 0 && (
-              <div className="divide-y divide-[#E6E2D8] border-t border-b border-[#E6E2D8]">
+              <div className="divide-y divide-slate-200 border-t border-b border-slate-200">
                 {members.map((m) => {
                   const isHost = m.role === 'owner' || m.id.includes('host');
                   return (
                     <div key={m.id} className="py-2.5 flex items-center justify-between text-xs">
                       <div className="flex items-center gap-2">
-                        <span className={`w-2 h-2 rounded-full ${isHost ? 'bg-[#243C32]' : 'bg-[#91A995] animate-pulse'}`} />
+                        <span className={`w-2 h-2 rounded-full ${isHost ? 'bg-[#166534]' : 'bg-emerald-500 animate-pulse'}`} />
                         <div>
-                          <span className="font-semibold text-[#343A36]">{m.name}</span>
+                          <span className="font-semibold text-slate-900">{m.name}</span>
                           {m.email && !m.email.endsWith('@room.local') && (
-                            <span className="text-[#858B84] ml-2">{m.email}</span>
+                            <span className="text-slate-500 ml-2">{m.email}</span>
                           )}
                         </div>
                       </div>
-                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase ${
-                        isHost ? 'bg-[#243C32] text-[#FFFFFF]' : 'bg-[#F7F5EF] border border-[#E6E2D8] text-[#243C32]'
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                        isHost ? 'bg-[#166534] text-white' : 'bg-slate-100 border border-slate-200 text-slate-700'
                       }`}>
                         {isHost ? 'Host' : m.role}
                       </span>
@@ -858,27 +858,27 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
 
           {/* Balances & Settlement */}
           <div className="space-y-4">
-            <h3 className="font-display text-xl font-semibold text-[#343A36] flex items-center gap-2">
-              <ShieldCheck className="w-5 h-5 text-[#243C32]" />
+            <h3 className="font-display text-xl font-bold text-slate-900 flex items-center gap-2">
+              <ShieldCheck className="w-5 h-5 text-[#166534]" />
               <span>Outstanding Balances</span>
             </h3>
 
             {debts.length === 0 ? (
-              <p className="text-xs text-[#243C32] p-4 rounded-2xl bg-[#91A995]/15 font-medium">
+              <p className="text-xs text-emerald-900 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 font-semibold">
                 All group expenses are settled!
               </p>
             ) : (
               <div className="space-y-2">
                 {debts.map((d, idx) => (
-                  <div key={idx} className="p-3 rounded-2xl bg-[#FFFFFF] border border-[#E6E2D8] flex items-center justify-between text-xs">
+                  <div key={idx} className="p-3 rounded-2xl bg-white border border-slate-200 shadow-xs flex items-center justify-between text-xs">
                     <div>
-                      <strong>{d.from}</strong> owes <strong>{d.to}</strong>{' '}
-                      <span className="font-bold text-[#D68B65]">₹{d.amount.toLocaleString()}</span>
+                      <strong className="text-slate-900">{d.from}</strong> owes <strong className="text-slate-900">{d.to}</strong>{' '}
+                      <span className="font-bold text-orange-600">₹{d.amount.toLocaleString()}</span>
                     </div>
                     <button
                       type="button"
                       onClick={() => handleSettleDebt(d)}
-                      className="px-3 py-1 rounded-full bg-[#243C32] hover:bg-[#1B2E26] text-[#FFFFFF] font-medium text-xs transition-colors"
+                      className="px-3 py-1 rounded-full bg-[#166534] hover:bg-[#14532D] text-white font-semibold text-xs shadow-xs transition-colors"
                     >
                       Settle
                     </button>
@@ -888,10 +888,10 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
             )}
 
             {settlements.length > 0 && (
-              <div className="pt-2 space-y-1 text-xs text-[#858B84]">
-                <span className="font-semibold text-[#343A36] block">Recent Settlements:</span>
+              <div className="pt-2 space-y-1 text-xs text-slate-500">
+                <span className="font-bold text-slate-800 block">Recent Settlements:</span>
                 {settlements.slice(0, 4).map((s) => (
-                  <div key={s.id}>
+                  <div key={s.id} className="text-slate-600">
                     ✓ {s.fromName} paid {s.toName} ₹{s.amount.toLocaleString()}
                   </div>
                 ))}

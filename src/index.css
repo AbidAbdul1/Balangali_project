@@ -1,19 +1,19 @@
 @import "tailwindcss";
 
 :root {
-  --nj-ivory: #F7F5EF;
-  --nj-ivory-soft: #FAF8F4;
-  --nj-forest: #243C32;
-  --nj-forest-hover: #1B2E26;
-  --nj-sage: #91A995;
-  --nj-sage-tint: rgba(145, 169, 149, 0.14);
-  --nj-terracotta: #D68B65;
-  --nj-terracotta-tint: rgba(214, 139, 101, 0.14);
-  --nj-charcoal: #343A36;
-  --nj-muted: #858B84;
+  --nj-ivory: #F8FAFC;
+  --nj-ivory-soft: #FFFFFF;
+  --nj-forest: #166534;
+  --nj-forest-hover: #14532D;
+  --nj-sage: #0D9488;
+  --nj-sage-tint: rgba(13, 148, 136, 0.08);
+  --nj-terracotta: #EA580C;
+  --nj-terracotta-tint: rgba(234, 88, 12, 0.08);
+  --nj-charcoal: #0F172A;
+  --nj-muted: #475569;
   --nj-white: #FFFFFF;
-  --nj-divider: #E6E2D8;
-  --nj-divider-strong: #D8D2C5;
+  --nj-divider: #E2E8F0;
+  --nj-divider-strong: #CBD5E1;
 }
 
 @layer base {

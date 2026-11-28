@@ -267,22 +267,22 @@ export const TravelVaultPanel: React.FC<TravelVaultPanelProps> = ({
   return (
     <div className="space-y-8 py-2">
       {/* Editorial Header */}
-      <div className="pb-6 border-b border-[#E6E2D8] flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div className="pb-6 border-b border-slate-200 flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#91A995]">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-800">
             Security &amp; Offline Readiness
           </p>
-          <h2 className="font-display text-3xl font-semibold text-[#343A36] mt-1">
+          <h2 className="font-display text-3xl font-bold text-slate-900 mt-1">
             Travel Vault &amp; Offline Sync
           </h2>
-          <p className="text-sm text-[#858B84] mt-1 max-w-2xl">
+          <p className="text-sm text-slate-600 mt-1 max-w-2xl">
             Store private booking files, offline itineraries in IndexedDB, and emergency numbers for low-signal journeys.
           </p>
         </div>
 
         <div className="flex items-center gap-3">
-          <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium ${
-            isOnline ? 'bg-[#91A995]/20 text-[#243C32]' : 'bg-[#D68B65]/20 text-[#D68B65]'
+          <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${
+            isOnline ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-orange-50 text-orange-700 border border-orange-200'
           }`}>
             {isOnline ? <Wifi className="w-3.5 h-3.5" /> : <WifiOff className="w-3.5 h-3.5" />}
             <span>{isOnline ? 'Online' : 'Offline'}</span>
@@ -292,7 +292,7 @@ export const TravelVaultPanel: React.FC<TravelVaultPanelProps> = ({
             <button
               type="button"
               onClick={handleDownloadOffline}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#243C32] hover:bg-[#1B2E26] text-[#FFFFFF] text-xs font-medium transition-colors"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#166534] hover:bg-[#14532D] text-white text-xs font-semibold shadow-xs transition-colors"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Save trip offline</span>
@@ -306,24 +306,24 @@ export const TravelVaultPanel: React.FC<TravelVaultPanelProps> = ({
         <div className="lg:col-span-6 space-y-8">
           {/* Account Authentication */}
           <div className="space-y-4">
-            <h3 className="font-display text-xl font-semibold text-[#343A36] flex items-center gap-2">
-              <Shield className="w-5 h-5 text-[#243C32]" />
+            <h3 className="font-display text-xl font-bold text-slate-900 flex items-center gap-2">
+              <Shield className="w-5 h-5 text-[#166534]" />
               <span>Travel Account</span>
             </h3>
 
             {user ? (
-              <div className="p-5 rounded-2xl bg-[#FFFFFF] border border-[#E6E2D8] flex items-center justify-between">
+              <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs flex items-center justify-between">
                 <div>
                   <div className="flex items-center gap-2">
-                    <UserCheck className="w-4 h-4 text-[#243C32]" />
-                    <span className="font-semibold text-[#343A36] text-sm">{user.name}</span>
+                    <UserCheck className="w-4 h-4 text-[#166534]" />
+                    <span className="font-bold text-slate-900 text-sm">{user.name}</span>
                   </div>
-                  <span className="text-xs text-[#858B84]">{user.email}</span>
+                  <span className="text-xs text-slate-500">{user.email}</span>
                 </div>
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-[#E6E2D8] text-xs font-medium text-[#858B84] hover:text-[#343A36]"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-slate-300 text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-50"
                 >
                   <LogOut className="w-3.5 h-3.5" />
                   <span>Sign out</span>
@@ -332,10 +332,10 @@ export const TravelVaultPanel: React.FC<TravelVaultPanelProps> = ({
             ) : (
               <div className="space-y-4">
                 {onOpenAuth && (
-                  <div className="p-5 rounded-2xl bg-[#FFFFFF] border border-[#E6E2D8] space-y-3 text-xs">
+                  <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-3 text-xs">
                     <div>
-                      <div className="font-semibold text-sm text-[#343A36]">Unlock Your Private Travel Vault</div>
-                      <p className="text-xs text-[#858B84] mt-0.5">
+                      <div className="font-bold text-sm text-slate-900">Unlock Your Private Travel Vault</div>
+                      <p className="text-xs text-slate-600 mt-0.5">
                         Sign in with Google or create an account to store boarding passes, hotel confirmations, and emergency contacts.
                       </p>
                     </div>
@@ -343,7 +343,7 @@ export const TravelVaultPanel: React.FC<TravelVaultPanelProps> = ({
                       <button
                         type="button"
                         onClick={() => onOpenAuth('signup')}
-                        className="py-2.5 px-4 rounded-full bg-[#243C32] hover:bg-[#1B2E26] text-[#FFFFFF] font-semibold text-xs flex items-center justify-center gap-2 transition-colors shadow-sm"
+                        className="py-2.5 px-4 rounded-full bg-[#166534] hover:bg-[#14532D] text-white font-semibold text-xs flex items-center justify-center gap-2 transition-colors shadow-xs"
                       >
                         <UserCheck className="w-3.5 h-3.5" />
                         <span>Sign Up / Sign In with Google</span>
@@ -352,15 +352,15 @@ export const TravelVaultPanel: React.FC<TravelVaultPanelProps> = ({
                   </div>
                 )}
 
-                <form onSubmit={handleAuthSubmit} className="p-5 rounded-2xl bg-[#FFFFFF] border border-[#E6E2D8] space-y-3 text-xs">
-                  <div className="flex items-center gap-4 border-b border-[#E6E2D8] pb-2 text-xs">
+                <form onSubmit={handleAuthSubmit} className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-3 text-xs">
+                  <div className="flex items-center gap-4 border-b border-slate-200 pb-2 text-xs">
                   {(['login', 'register', 'reset'] as const).map((m) => (
                     <button
                       key={m}
                       type="button"
                       onClick={() => setAuthMode(m)}
                       className={`capitalize pb-1 transition-colors ${
-                        authMode === m ? 'font-semibold text-[#243C32] border-b-2 border-[#243C32]' : 'text-[#858B84]'
+                        authMode === m ? 'font-bold text-[#166534] border-b-2 border-[#166534]' : 'text-slate-500 hover:text-slate-900'
                       }`}
                     >
                       {m === 'reset' ? 'Reset password' : m}
@@ -375,7 +375,7 @@ export const TravelVaultPanel: React.FC<TravelVaultPanelProps> = ({
                     placeholder="Full name"
                     value={nameInput}
                     onChange={(e) => setNameInput(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-[#F7F5EF] border border-[#E6E2D8] text-[#343A36]"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#166534]"
                   />
                 )}
 
@@ -385,7 +385,7 @@ export const TravelVaultPanel: React.FC<TravelVaultPanelProps> = ({
                   placeholder="Email address"
                   value={emailInput}
                   onChange={(e) => setEmailInput(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-[#F7F5EF] border border-[#E6E2D8] text-[#343A36]"
+                  className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#166534]"
                 />
 
                 {authMode !== 'reset' && (
@@ -395,7 +395,7 @@ export const TravelVaultPanel: React.FC<TravelVaultPanelProps> = ({
                     placeholder="Password"
                     value={passwordInput}
                     onChange={(e) => setPasswordInput(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-[#F7F5EF] border border-[#E6E2D8] text-[#343A36]"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#166534]"
                   />
                 )}
 
@@ -406,13 +406,13 @@ export const TravelVaultPanel: React.FC<TravelVaultPanelProps> = ({
                     placeholder="New password"
                     value={passwordInput}
                     onChange={(e) => setPasswordInput(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-[#F7F5EF] border border-[#E6E2D8] text-[#343A36]"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#166534]"
                   />
                 )}
 
                 <button
                   type="submit"
-                  className="w-full py-2.5 rounded-full bg-[#243C32] hover:bg-[#1B2E26] text-[#FFFFFF] font-medium transition-colors"
+                  className="w-full py-2.5 rounded-full bg-[#166534] hover:bg-[#14532D] text-white font-semibold transition-colors shadow-xs"
                 >
                   {authMode === 'login' ? 'Sign in' : authMode === 'register' ? 'Create account' : resetTokenInput ? 'Update password' : 'Send reset link'}
                 </button>
@@ -423,26 +423,26 @@ export const TravelVaultPanel: React.FC<TravelVaultPanelProps> = ({
 
           {/* Private Documents */}
           <div className="space-y-4">
-            <h3 className="font-display text-xl font-semibold text-[#343A36] flex items-center gap-2">
-              <FileText className="w-5 h-5 text-[#243C32]" />
+            <h3 className="font-display text-xl font-bold text-slate-900 flex items-center gap-2">
+              <FileText className="w-5 h-5 text-[#166534]" />
               <span>Private Documents</span>
             </h3>
 
             {user ? (
-              <form onSubmit={handleUploadDoc} className="p-5 rounded-2xl bg-[#FFFFFF] border border-[#E6E2D8] space-y-3 text-xs">
+              <form onSubmit={handleUploadDoc} className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-3 text-xs">
                 <input
                   type="text"
                   required
                   placeholder="Document title (e.g. Flight Ticket, Passport copy, Hotel Voucher)"
                   value={docTitle}
                   onChange={(e) => setDocTitle(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-[#F7F5EF] border border-[#E6E2D8] text-[#343A36]"
+                  className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#166534]"
                 />
                 <div className="grid grid-cols-2 gap-2">
                   <select
                     value={docType}
                     onChange={(e) => setDocType(e.target.value as any)}
-                    className="px-3 py-2 rounded-xl bg-[#F7F5EF] border border-[#E6E2D8] text-[#343A36]"
+                    className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 font-medium focus:bg-white focus:outline-none focus:border-[#166534]"
                   >
                     <option value="ticket">Ticket / Boarding Pass</option>
                     <option value="hotel">Hotel Confirmation</option>
@@ -455,36 +455,36 @@ export const TravelVaultPanel: React.FC<TravelVaultPanelProps> = ({
                     placeholder="Reference / PNR number"
                     value={docRef}
                     onChange={(e) => setDocRef(e.target.value)}
-                    className="px-3 py-2 rounded-xl bg-[#F7F5EF] border border-[#E6E2D8] text-[#343A36]"
+                    className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#166534]"
                   />
                 </div>
                 <input
                   type="file"
                   onChange={(e) => setDocFile(e.target.files?.[0] || null)}
-                  className="w-full text-xs text-[#858B84]"
+                  className="w-full text-xs text-slate-500"
                 />
                 <button
                   type="submit"
-                  className="w-full py-2.5 rounded-full bg-[#243C32] hover:bg-[#1B2E26] text-[#FFFFFF] font-medium transition-colors inline-flex items-center justify-center gap-1.5"
+                  className="w-full py-2.5 rounded-full bg-[#166534] hover:bg-[#14532D] text-white font-semibold transition-colors inline-flex items-center justify-center gap-1.5 shadow-xs"
                 >
                   <Upload className="w-3.5 h-3.5" />
                   <span>Save document</span>
                 </button>
               </form>
             ) : (
-              <p className="text-xs text-[#858B84] p-4 rounded-2xl bg-[#FFFFFF] border border-[#E6E2D8]">
+              <p className="text-xs text-slate-600 p-4 rounded-2xl bg-white border border-slate-200 shadow-xs">
                 Sign in above to securely store and view personal travel documents across devices.
               </p>
             )}
 
             {documents.length > 0 && (
-              <div className="divide-y divide-[#E6E2D8] border-t border-b border-[#E6E2D8]">
+              <div className="divide-y divide-slate-200 border-t border-b border-slate-200">
                 {documents.map((d) => (
                   <div key={d.id} className="py-2.5 flex items-center justify-between text-xs">
                     <div>
-                      <span className="font-semibold text-[#343A36]">{d.title}</span>
-                      <span className="text-[#858B84] ml-2 font-mono uppercase text-[10px]">{d.docType}</span>
-                      {d.referenceNumber && <span className="text-[#858B84] ml-2 font-mono">({d.referenceNumber})</span>}
+                      <span className="font-bold text-slate-900">{d.title}</span>
+                      <span className="text-slate-500 ml-2 font-mono uppercase text-[10px]">{d.docType}</span>
+                      {d.referenceNumber && <span className="text-slate-500 ml-2 font-mono">({d.referenceNumber})</span>}
                     </div>
                     <button
                       type="button"
@@ -492,7 +492,7 @@ export const TravelVaultPanel: React.FC<TravelVaultPanelProps> = ({
                         await fetch(`/api/documents/${d.id}`, { method: 'DELETE' });
                         loadSessionAndData();
                       }}
-                      className="text-[#858B84] hover:text-[#D68B65]"
+                      className="text-slate-400 hover:text-rose-600 p-1"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -507,28 +507,28 @@ export const TravelVaultPanel: React.FC<TravelVaultPanelProps> = ({
         <div className="lg:col-span-6 space-y-8">
           {/* Offline Trips in IndexedDB */}
           <div className="space-y-4">
-            <h3 className="font-display text-xl font-semibold text-[#343A36] flex items-center gap-2">
-              <Download className="w-5 h-5 text-[#243C32]" />
+            <h3 className="font-display text-xl font-bold text-slate-900 flex items-center gap-2">
+              <Download className="w-5 h-5 text-[#166534]" />
               <span>Offline Itineraries</span>
             </h3>
 
             {offlineTrips.length === 0 ? (
-              <p className="text-xs text-[#858B84] p-4 rounded-2xl bg-[#FFFFFF] border border-[#E6E2D8]">
+              <p className="text-xs text-slate-600 p-4 rounded-2xl bg-white border border-slate-200 shadow-xs">
                 No offline trips cached yet. Click &ldquo;Save trip offline&rdquo; above to make your active schedule accessible without internet.
               </p>
             ) : (
-              <div className="divide-y divide-[#E6E2D8] border-t border-b border-[#E6E2D8]">
+              <div className="divide-y divide-slate-200 border-t border-b border-slate-200">
                 {offlineTrips.map((rec) => (
                   <div key={rec.id} className="py-2.5 flex items-center justify-between text-xs">
                     <div>
-                      <span className="font-semibold text-[#343A36]">{rec.title}</span>
-                      <span className="text-[#858B84] ml-2">{rec.days?.length || 0} days</span>
+                      <span className="font-bold text-slate-900">{rec.title}</span>
+                      <span className="text-slate-500 ml-2">{rec.days?.length || 0} days</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
                         onClick={() => onLoadOfflineTrip(rec)}
-                        className="text-xs font-medium text-[#243C32] hover:underline"
+                        className="text-xs font-semibold text-[#166534] hover:underline"
                       >
                         Open offline
                       </button>
@@ -538,7 +538,7 @@ export const TravelVaultPanel: React.FC<TravelVaultPanelProps> = ({
                           await removeOfflineTrip(rec.id);
                           loadSessionAndData();
                         }}
-                        className="text-[#858B84] hover:text-[#D68B65]"
+                        className="text-slate-400 hover:text-rose-600 p-1"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -551,36 +551,36 @@ export const TravelVaultPanel: React.FC<TravelVaultPanelProps> = ({
 
           {/* Travel Reminders */}
           <div className="space-y-4">
-            <h3 className="font-display text-xl font-semibold text-[#343A36] flex items-center gap-2">
-              <Bell className="w-5 h-5 text-[#243C32]" />
+            <h3 className="font-display text-xl font-bold text-slate-900 flex items-center gap-2">
+              <Bell className="w-5 h-5 text-[#166534]" />
               <span>Trip Reminders</span>
             </h3>
 
-            <form onSubmit={handleAddReminder} className="p-4 rounded-2xl bg-[#FFFFFF] border border-[#E6E2D8] flex gap-2 text-xs">
+            <form onSubmit={handleAddReminder} className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs flex gap-2 text-xs">
               <input
                 type="text"
                 required
                 placeholder="Reminder (e.g. Check in online, Pack sunscreen)"
                 value={reminderTitle}
                 onChange={(e) => setReminderTitle(e.target.value)}
-                className="flex-1 px-3 py-2 rounded-xl bg-[#F7F5EF] border border-[#E6E2D8] text-[#343A36]"
+                className="flex-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#166534]"
               />
               <input
                 type="date"
                 value={reminderDate}
                 onChange={(e) => setReminderDate(e.target.value)}
-                className="px-2 py-2 rounded-xl bg-[#F7F5EF] border border-[#E6E2D8] text-[#343A36]"
+                className="px-2 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 focus:bg-white focus:outline-none focus:border-[#166534]"
               />
               <button
                 type="submit"
-                className="px-4 py-2 rounded-full bg-[#243C32] hover:bg-[#1B2E26] text-[#FFFFFF] font-medium"
+                className="px-4 py-2 rounded-full bg-[#166534] hover:bg-[#14532D] text-white font-semibold shadow-xs"
               >
                 Add
               </button>
             </form>
 
             {reminders.length > 0 && (
-              <div className="divide-y divide-[#E6E2D8] border-t border-b border-[#E6E2D8]">
+              <div className="divide-y divide-slate-200 border-t border-b border-slate-200">
                 {reminders.map((r) => (
                   <div key={r.id} className="py-2.5 flex items-center justify-between text-xs">
                     <button
@@ -595,10 +595,10 @@ export const TravelVaultPanel: React.FC<TravelVaultPanelProps> = ({
                       }}
                       className="inline-flex items-center gap-2 text-left"
                     >
-                      <span className={`w-4 h-4 rounded-full border flex items-center justify-center ${r.completed ? 'bg-[#243C32] border-[#243C32] text-white' : 'border-[#D8D2C5]'}`}>
+                      <span className={`w-4 h-4 rounded-full border flex items-center justify-center ${r.completed ? 'bg-[#166534] border-[#166534] text-white' : 'border-slate-300'}`}>
                         {r.completed && <Check className="w-3 h-3" />}
                       </span>
-                      <span className={r.completed ? 'line-through text-[#858B84]' : 'text-[#343A36] font-medium'}>
+                      <span className={r.completed ? 'line-through text-slate-400' : 'text-slate-900 font-semibold'}>
                         {r.title}
                       </span>
                     </button>
@@ -608,7 +608,7 @@ export const TravelVaultPanel: React.FC<TravelVaultPanelProps> = ({
                         await fetch(`/api/reminders/${r.id}`, { method: 'DELETE' });
                         loadSessionAndData();
                       }}
-                      className="text-[#858B84] hover:text-[#D68B65]"
+                      className="text-slate-400 hover:text-rose-600 p-1"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -621,40 +621,40 @@ export const TravelVaultPanel: React.FC<TravelVaultPanelProps> = ({
           {/* Emergency & Country Support Info */}
           {countryInfo?.info && (
             <div className="space-y-4">
-              <h3 className="font-display text-xl font-semibold text-[#343A36] flex items-center gap-2">
-                <PhoneCall className="w-5 h-5 text-[#243C32]" />
+              <h3 className="font-display text-xl font-bold text-slate-900 flex items-center gap-2">
+                <PhoneCall className="w-5 h-5 text-[#166534]" />
                 <span>Emergency &amp; Support ({countryInfo.info.country})</span>
               </h3>
 
-              <div className="p-5 rounded-2xl bg-[#FFFFFF] border border-[#E6E2D8] space-y-3 text-xs">
+              <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-3 text-xs">
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                  <div className="p-2.5 rounded-xl bg-[#F7F5EF] space-y-0.5">
-                    <span className="text-[10px] text-[#858B84] uppercase">Police</span>
-                    <div className="font-bold text-[#343A36] text-sm">{countryInfo.info.emergency.police}</div>
+                  <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-0.5">
+                    <span className="text-[10px] text-slate-500 font-semibold uppercase">Police</span>
+                    <div className="font-bold text-slate-900 text-sm">{countryInfo.info.emergency.police}</div>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-[#F7F5EF] space-y-0.5">
-                    <span className="text-[10px] text-[#858B84] uppercase">Ambulance</span>
-                    <div className="font-bold text-[#343A36] text-sm">{countryInfo.info.emergency.ambulance}</div>
+                  <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-0.5">
+                    <span className="text-[10px] text-slate-500 font-semibold uppercase">Ambulance</span>
+                    <div className="font-bold text-slate-900 text-sm">{countryInfo.info.emergency.ambulance}</div>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-[#F7F5EF] space-y-0.5 col-span-2 sm:col-span-1">
-                    <span className="text-[10px] text-[#858B84] uppercase">Universal / Fire</span>
-                    <div className="font-bold text-[#343A36] text-sm">
+                  <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-0.5 col-span-2 sm:col-span-1">
+                    <span className="text-[10px] text-slate-500 font-semibold uppercase">Universal / Fire</span>
+                    <div className="font-bold text-slate-900 text-sm">
                       {countryInfo.info.emergency.universal || countryInfo.info.emergency.fire}
                     </div>
                   </div>
                 </div>
 
                 {countryInfo.info.visaPortalUrl && (
-                  <div className="pt-2 border-t border-[#E6E2D8] flex items-center justify-between">
+                  <div className="pt-2 border-t border-slate-200 flex items-center justify-between">
                     <div>
-                      <span className="font-medium text-[#343A36]">Official Visa / Entry Portal</span>
-                      <p className="text-[11px] text-[#858B84]">{countryInfo.info.visaNote}</p>
+                      <span className="font-bold text-slate-900">Official Visa / Entry Portal</span>
+                      <p className="text-[11px] text-slate-500">{countryInfo.info.visaNote}</p>
                     </div>
                     <a
                       href={countryInfo.info.visaPortalUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 text-xs text-[#243C32] font-medium hover:underline"
+                      className="inline-flex items-center gap-1 text-xs text-[#166534] font-bold hover:underline"
                     >
                       <span>Open</span>
                       <ExternalLink className="w-3 h-3" />

@@ -69,13 +69,13 @@ export const DestinationCard: React.FC<DestinationCardProps> = ({
   return (
     <article
       onClick={onSelect}
-      className={`group cursor-pointer py-5 border-b border-[#E6E2D8] transition-colors ${
-        isSelected ? 'bg-[#FFFFFF]/80 px-4 -mx-4 rounded-2xl border-transparent' : ''
+      className={`group cursor-pointer p-4 rounded-2xl bg-white border border-slate-200 shadow-xs hover:border-emerald-500 hover:shadow-md transition-all ${
+        isSelected ? 'ring-2 ring-[#166534] border-transparent' : ''
       }`}
     >
       <div className="flex flex-col sm:flex-row gap-4 items-start">
         {/* Clean Editorial Thumbnail */}
-        <div className="relative w-full sm:w-44 aspect-[16/10] sm:aspect-[4/3] rounded-xl overflow-hidden bg-[#EFECE4] shrink-0">
+        <div className="relative w-full sm:w-44 aspect-[16/10] sm:aspect-[4/3] rounded-xl overflow-hidden bg-slate-100 shrink-0">
           <img
             src={imgSrc}
             alt={destination.name}
@@ -90,9 +90,9 @@ export const DestinationCard: React.FC<DestinationCardProps> = ({
             type="button"
             onClick={toggleFavorite}
             aria-label={isFavorite ? 'Remove favorite' : 'Save spot'}
-            className="absolute top-2 right-2 w-8 h-8 rounded-full bg-[#FFFFFF]/90 flex items-center justify-center"
+            className="absolute top-2 right-2 w-8 h-8 rounded-full bg-white/95 border border-slate-200/80 shadow-xs flex items-center justify-center transition-colors hover:scale-105"
           >
-            <Heart className={`w-3.5 h-3.5 ${isFavorite ? 'fill-[#D68B65] text-[#D68B65]' : 'text-[#343A36]'}`} />
+            <Heart className={`w-3.5 h-3.5 ${isFavorite ? 'fill-rose-500 text-rose-500' : 'text-slate-600'}`} />
           </button>
         </div>
 
@@ -100,58 +100,58 @@ export const DestinationCard: React.FC<DestinationCardProps> = ({
         <div className="flex-1 min-w-0 space-y-2 w-full">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <span className="text-[11px] font-medium text-[#91A995] uppercase tracking-wider">
+              <span className="text-[11px] font-bold text-emerald-700 uppercase tracking-wider">
                 {destination.category}
               </span>
-              <h3 className="font-display text-base sm:text-lg font-semibold text-[#343A36] leading-snug">
+              <h3 className="font-display text-base sm:text-lg font-bold text-slate-900 leading-snug group-hover:text-[#166534] transition-colors">
                 {destination.name}
               </h3>
             </div>
 
             {scoredData && (
               <div className="text-right shrink-0">
-                <span className="text-sm font-semibold text-[#243C32]">
+                <span className="text-sm font-extrabold text-[#166534]">
                   {Math.round(scoredData.scores.finalScore)}%
                 </span>
-                <span className="block text-[11px] text-[#858B84]">match</span>
+                <span className="block text-[11px] font-medium text-slate-500">match</span>
               </div>
             )}
           </div>
 
-          <p className="text-sm text-[#858B84] line-clamp-2 leading-relaxed">
+          <p className="text-sm text-slate-600 line-clamp-2 leading-relaxed">
             {destination.shortDescription || destination.description}
           </p>
 
           {/* Subtle Metadata Line */}
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#858B84] pt-0.5">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 pt-0.5">
             {destination.rating > 0 && (
-              <span className="inline-flex items-center gap-1 text-[#343A36] font-medium">
-                <Star className="w-3.5 h-3.5 fill-[#D68B65] text-[#D68B65]" />
+              <span className="inline-flex items-center gap-1 text-slate-900 font-semibold">
+                <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
                 {destination.rating.toFixed(1)}
                 {destination.reviewsCount > 0 && (
-                  <span className="text-[#858B84] font-normal">({destination.reviewsCount.toLocaleString()})</span>
+                  <span className="text-slate-500 font-normal">({destination.reviewsCount.toLocaleString()})</span>
                 )}
               </span>
             )}
 
-            <span className="inline-flex items-center gap-1">
-              <Clock className="w-3.5 h-3.5" />
+            <span className="inline-flex items-center gap-1 text-slate-600">
+              <Clock className="w-3.5 h-3.5 text-slate-500" />
               {Math.round(destination.estimatedDurationMin / 60 * 10) / 10}h visit
             </span>
 
-            <span>
+            <span className="font-semibold text-slate-900">
               {destination.feeINR > 0 ? `${currencySymbol}${destination.feeINR}` : 'Free entry'}
             </span>
 
             {scoredData && (
-              <span className="inline-flex items-center gap-1">
-                <MapPin className="w-3.5 h-3.5 text-[#91A995]" />
+              <span className="inline-flex items-center gap-1 text-slate-600">
+                <MapPin className="w-3.5 h-3.5 text-emerald-600" />
                 {scoredData.distanceFromOriginKm.toFixed(1)} km · {scoredData.weatherSuitabilityStatus}
               </span>
             )}
           </div>
 
-          {/* Minimal Actions Row */}
+          {/* Actions Row */}
           <div className="flex flex-wrap items-center gap-4 pt-1.5">
             <button
               type="button"
@@ -159,10 +159,10 @@ export const DestinationCard: React.FC<DestinationCardProps> = ({
                 e.stopPropagation();
                 onAddToItinerary();
               }}
-              className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-medium transition-colors ${
+              className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold shadow-xs transition-colors ${
                 isInItinerary
-                  ? 'bg-[#91A995]/20 text-[#243C32]'
-                  : 'bg-[#243C32] hover:bg-[#1B2E26] text-[#FFFFFF]'
+                  ? 'bg-emerald-50 text-emerald-800 border border-emerald-300'
+                  : 'bg-[#166534] hover:bg-[#14532D] text-white'
               }`}
             >
               {isInItinerary ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
@@ -175,9 +175,9 @@ export const DestinationCard: React.FC<DestinationCardProps> = ({
                 e.stopPropagation();
                 onCalculateRoute();
               }}
-              className="inline-flex items-center gap-1 text-xs font-medium text-[#343A36] hover:text-[#243C32]"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 hover:text-[#166534] transition-colors"
             >
-              <Navigation className="w-3.5 h-3.5 text-[#91A995]" />
+              <Navigation className="w-3.5 h-3.5 text-emerald-600" />
               <span>Route</span>
             </button>
 
@@ -188,7 +188,7 @@ export const DestinationCard: React.FC<DestinationCardProps> = ({
                   e.stopPropagation();
                   setShowScoreBreakdown((prev) => !prev);
                 }}
-                className="inline-flex items-center gap-1 text-xs text-[#858B84] hover:text-[#343A36]"
+                className="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-slate-800"
               >
                 <span>Why recommended</span>
                 {showScoreBreakdown ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
@@ -197,25 +197,25 @@ export const DestinationCard: React.FC<DestinationCardProps> = ({
           </div>
 
           {showScoreBreakdown && scoredData && (
-            <div className="mt-2 pt-3 border-t border-[#E6E2D8] grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <div className="mt-2 pt-3 border-t border-slate-200 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
               <div>
-                <span className="block text-[#858B84]">Interests</span>
-                <span className="font-semibold text-[#343A36]">{Math.round(scoredData.scores.preferenceMatch)}/100</span>
+                <span className="block text-slate-500">Interests</span>
+                <span className="font-bold text-slate-900">{Math.round(scoredData.scores.preferenceMatch)}/100</span>
               </div>
               <div>
-                <span className="block text-[#858B84]">Budget fit</span>
-                <span className="font-semibold text-[#343A36]">{Math.round(scoredData.scores.budgetSuitability)}/100</span>
+                <span className="block text-slate-500">Budget fit</span>
+                <span className="font-bold text-slate-900">{Math.round(scoredData.scores.budgetSuitability)}/100</span>
               </div>
               <div>
-                <span className="block text-[#858B84]">Transit ease</span>
-                <span className="font-semibold text-[#343A36]">{Math.round(scoredData.scores.travelTimeSuitability)}/100</span>
+                <span className="block text-slate-500">Transit ease</span>
+                <span className="font-bold text-slate-900">{Math.round(scoredData.scores.travelTimeSuitability)}/100</span>
               </div>
               <div>
-                <span className="block text-[#858B84]">Weather</span>
-                <span className="font-semibold text-[#343A36]">{Math.round(scoredData.scores.weatherSuitability)}/100</span>
+                <span className="block text-slate-500">Weather</span>
+                <span className="font-bold text-slate-900">{Math.round(scoredData.scores.weatherSuitability)}/100</span>
               </div>
               {scoredData.explanation && (
-                <p className="col-span-full text-xs text-[#858B84]">{scoredData.explanation}</p>
+                <p className="col-span-full text-xs text-slate-600 leading-relaxed">{scoredData.explanation}</p>
               )}
             </div>
           )}

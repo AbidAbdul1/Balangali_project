@@ -137,13 +137,13 @@ export const DestinationShowcase: React.FC<DestinationShowcaseProps> = ({
       {/* Editorial Photographic Hero */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center pt-4">
         <div className="lg:col-span-6 space-y-6">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#91A995]">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-800">
             Thoughtful Travel Planning
           </p>
-          <h1 className="font-display text-4xl sm:text-5xl lg:text-[54px] font-semibold leading-[1.06] text-[#343A36]">
+          <h1 className="font-display text-4xl sm:text-5xl lg:text-[54px] font-bold leading-[1.06] text-slate-900">
             {t('discoverSomewhereWonderful', 'Discover somewhere wonderful.')}
           </h1>
-          <p className="text-base sm:text-lg text-[#858B84] leading-relaxed max-w-xl">
+          <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl">
             Curated places, calm day-by-day itineraries, real weather and traffic context, and effortless shared trip rooms — all in one quiet space.
           </p>
 
@@ -151,26 +151,26 @@ export const DestinationShowcase: React.FC<DestinationShowcaseProps> = ({
             <button
               type="button"
               onClick={() => gridRef.current?.scrollIntoView({ behavior: 'smooth' })}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#243C32] hover:bg-[#1B2E26] text-[#FFFFFF] text-sm font-medium transition-colors"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#166534] hover:bg-[#14532D] text-white text-sm font-semibold shadow-xs transition-colors"
             >
               <span>Explore destinations</span>
               <ArrowRight className="w-4 h-4" />
             </button>
 
-            <form onSubmit={handleSearchSubmit} className="flex items-center gap-2 border-b border-[#D8D2C5] focus-within:border-[#243C32] py-1.5 min-w-[240px] flex-1 max-w-xs">
-              <Search className="w-4 h-4 text-[#858B84] shrink-0" />
+            <form onSubmit={handleSearchSubmit} className="flex items-center gap-2 border-b-2 border-slate-300 focus-within:border-[#166534] py-1.5 min-w-[240px] flex-1 max-w-xs transition-colors">
+              <Search className="w-4 h-4 text-slate-500 shrink-0" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search any city worldwide..."
-                className="w-full bg-transparent text-sm text-[#343A36] placeholder-[#858B84] focus:outline-none"
+                className="w-full bg-transparent text-sm text-slate-900 placeholder-slate-400 focus:outline-none"
               />
               {searchQuery.trim() && (
                 <button
                   type="submit"
                   disabled={isSearching}
-                  className="text-xs font-medium text-[#243C32] hover:underline shrink-0"
+                  className="text-xs font-bold text-[#166534] hover:underline shrink-0"
                 >
                   {isSearching ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : 'Search'}
                 </button>
@@ -181,7 +181,7 @@ export const DestinationShowcase: React.FC<DestinationShowcaseProps> = ({
 
         {/* Hero Feature Photography */}
         <div className="lg:col-span-6">
-          <div className="relative overflow-hidden rounded-3xl aspect-[16/10] bg-[#EFECE4]">
+          <div className="relative overflow-hidden rounded-3xl aspect-[16/10] bg-slate-100 shadow-md">
             <img
               src="https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=1400&q=80"
               alt="Scenic European morning skyline"
@@ -193,7 +193,7 @@ export const DestinationShowcase: React.FC<DestinationShowcaseProps> = ({
 
       {/* Underlined Editorial Category Filter Tabs */}
       <section ref={gridRef} className="space-y-8">
-        <div className="border-b border-[#E6E2D8] flex items-center gap-6 overflow-x-auto no-scrollbar">
+        <div className="border-b border-slate-200 flex items-center gap-6 overflow-x-auto no-scrollbar">
           {CATEGORY_TABS.map((tab) => {
             const active = filterType === tab.id;
             return (
@@ -203,13 +203,13 @@ export const DestinationShowcase: React.FC<DestinationShowcaseProps> = ({
                 onClick={() => setFilterType(tab.id)}
                 className={`relative pb-3 text-sm whitespace-nowrap transition-colors ${
                   active
-                    ? 'text-[#243C32] font-semibold'
-                    : 'text-[#858B84] hover:text-[#343A36] font-normal'
+                    ? 'text-[#166534] font-bold'
+                    : 'text-slate-600 hover:text-slate-900 font-medium'
                 }`}
               >
                 {tab.label}
                 {active && (
-                  <span className="absolute left-0 right-0 bottom-0 h-[2px] bg-[#243C32] rounded-full" />
+                  <span className="absolute left-0 right-0 bottom-0 h-[2.5px] bg-[#166534] rounded-full" />
                 )}
               </button>
             );
@@ -219,7 +219,7 @@ export const DestinationShowcase: React.FC<DestinationShowcaseProps> = ({
         {/* Open 3-Column Photographic Destination Grid */}
         {filteredRegions.length === 0 ? (
           <div className="py-12 text-center space-y-3">
-            <p className="text-sm text-[#858B84]">
+            <p className="text-sm text-slate-600">
               No curated destinations matched &ldquo;{searchQuery || filterType}&rdquo;.
             </p>
             {searchQuery.trim() && (
@@ -227,7 +227,7 @@ export const DestinationShowcase: React.FC<DestinationShowcaseProps> = ({
                 type="button"
                 onClick={() => onSearchCustomCity(searchQuery.trim())}
                 disabled={isSearching}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#243C32] text-[#FFFFFF] text-sm font-medium"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#166534] text-white text-sm font-semibold shadow-xs"
               >
                 {isSearching ? 'Searching...' : `Explore "${searchQuery.trim()}" with AI`}
               </button>
@@ -248,7 +248,7 @@ export const DestinationShowcase: React.FC<DestinationShowcaseProps> = ({
                   onClick={() => onSelectRegion(region)}
                   className="group cursor-pointer space-y-3"
                 >
-                  <div className="relative overflow-hidden rounded-2xl aspect-[16/10] bg-[#EFECE4]">
+                  <div className="relative overflow-hidden rounded-2xl aspect-[16/10] bg-slate-100 shadow-xs border border-slate-200">
                     <img
                       src={cover}
                       alt={region.name}
@@ -260,10 +260,10 @@ export const DestinationShowcase: React.FC<DestinationShowcaseProps> = ({
                       type="button"
                       onClick={(e) => toggleFavorite(e, region.id)}
                       aria-label={isFav ? `Remove ${region.name} from favorites` : `Save ${region.name}`}
-                      className="absolute top-3 right-3 w-9 h-9 rounded-full bg-[#FFFFFF]/90 backdrop-blur-xs flex items-center justify-center text-[#343A36] hover:scale-105 transition-transform"
+                      className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/95 border border-slate-200 shadow-xs flex items-center justify-center text-slate-700 hover:scale-105 transition-transform"
                     >
                       <Heart
-                        className={`w-4 h-4 ${isFav ? 'fill-[#D68B65] text-[#D68B65]' : 'text-[#343A36]'}`}
+                        className={`w-4 h-4 ${isFav ? 'fill-rose-500 text-rose-500' : 'text-slate-600'}`}
                       />
                     </button>
                   </div>
@@ -271,19 +271,19 @@ export const DestinationShowcase: React.FC<DestinationShowcaseProps> = ({
                   <div className="flex items-start justify-between gap-3 pt-0.5">
                     <div className="space-y-1 min-w-0">
                       <div className="flex items-baseline gap-2">
-                        <h3 className="font-display text-lg font-semibold text-[#343A36] group-hover:text-[#243C32] transition-colors truncate">
+                        <h3 className="font-display text-lg font-bold text-slate-900 group-hover:text-[#166534] transition-colors truncate">
                           {region.name}
                         </h3>
-                        <span className="text-xs text-[#858B84] shrink-0">
+                        <span className="text-xs text-slate-500 shrink-0">
                           {region.country || region.state}
                         </span>
                       </div>
-                      <p className="text-sm text-[#858B84] line-clamp-1">
+                      <p className="text-sm text-slate-600 line-clamp-1">
                         {region.tagline}
                       </p>
                     </div>
 
-                    <span className="inline-flex items-center gap-1 text-xs font-medium text-[#243C32] shrink-0 pt-1 group-hover:translate-x-0.5 transition-transform">
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#166534] shrink-0 pt-1 group-hover:translate-x-0.5 transition-transform">
                       Explore <ArrowRight className="w-3.5 h-3.5" />
                     </span>
                   </div>
