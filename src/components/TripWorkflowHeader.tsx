@@ -217,85 +217,64 @@ export const TripWorkflowHeader: React.FC<TripWorkflowHeaderProps> = ({
   const shortOrigin = startingLocation.name.split(',')[0].split('(')[0].trim();
 
   return (
-    <section ref={barRef} className="bg-transparent border-b border-slate-200/70 pb-2 no-print">
-      <div className="max-w-[1240px] mx-auto px-4 sm:px-6 py-2 space-y-3">
-        {/* Quick Travel Vibe Presets (Enhances UX with 1-click trip configurations) */}
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 text-xs">
-          <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider shrink-0 flex items-center gap-1">
-            <Sparkles className="w-3 h-3 text-indigo-500" /> Quick Vibes:
-          </span>
-          <button
-            type="button"
-            onClick={() => {
-              onUpdateDurationDays?.(2);
-              onUpdateTravelersCount?.(2);
-              onUpdateBudgetAmount?.(15000);
-            }}
-            className="px-3 py-1 rounded-full bg-white hover:bg-indigo-50/70 border border-slate-200/80 hover:border-indigo-300 text-slate-700 font-semibold shrink-0 transition-all shadow-xs text-[11px]"
-          >
-            🏖️ Weekend Getaway (2d · 2p · ₹15k)
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              onUpdateDurationDays?.(3);
-              onUpdateTravelersCount?.(2);
-              onUpdateBudgetAmount?.(25000);
-            }}
-            className="px-3 py-1 rounded-full bg-white hover:bg-indigo-50/70 border border-slate-200/80 hover:border-indigo-300 text-slate-700 font-semibold shrink-0 transition-all shadow-xs text-[11px]"
-          >
-            🏛️ Heritage Circuit (3d · 2p · ₹25k)
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              onUpdateDurationDays?.(4);
-              onUpdateTravelersCount?.(1);
-              onUpdateBudgetAmount?.(12000);
-            }}
-            className="px-3 py-1 rounded-full bg-white hover:bg-indigo-50/70 border border-slate-200/80 hover:border-indigo-300 text-slate-700 font-semibold shrink-0 transition-all shadow-xs text-[11px]"
-          >
-            🎒 Solo Explorer (4d · 1p · ₹12k)
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              onUpdateDurationDays?.(5);
-              onUpdateTravelersCount?.(4);
-              onUpdateBudgetAmount?.(50000);
-            }}
-            className="px-3 py-1 rounded-full bg-white hover:bg-indigo-50/70 border border-slate-200/80 hover:border-indigo-300 text-slate-700 font-semibold shrink-0 transition-all shadow-xs text-[11px]"
-          >
-            👨‍👩‍👧 Family Vacation (5d · 4p · ₹50k)
-          </button>
-        </div>
+    <section ref={barRef} className="bg-transparent no-print">
+      <div className="space-y-3">
+        {/* Spacious 2-Row Planning Card — Zero Cramping or Text Collisions */}
+        <div className="relative bg-white border border-slate-200/90 rounded-3xl shadow-[0_8px_30px_rgba(15,23,42,0.05)] p-4 sm:p-5 space-y-3.5">
+          {/* Quick Travel Vibe Presets */}
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider shrink-0 flex items-center gap-1.5 mr-1">
+              <Sparkles className="w-3.5 h-3.5 text-indigo-500" />
+              <span>Quick Presets</span>
+            </span>
+            {[
+              { label: 'Weekend Getaway', meta: '2d · 2p · ₹15k', days: 2, count: 2, budget: 15000, emoji: '🏖️' },
+              { label: 'Heritage Circuit', meta: '3d · 2p · ₹25k', days: 3, count: 2, budget: 25000, emoji: '🏛️' },
+              { label: 'Solo Explorer', meta: '4d · 1p · ₹12k', days: 4, count: 1, budget: 12000, emoji: '🎒' },
+              { label: 'Family Vacation', meta: '5d · 4p · ₹50k', days: 5, count: 4, budget: 50000, emoji: '👨‍👩‍👧' },
+            ].map((preset) => (
+              <button
+                key={preset.label}
+                type="button"
+                onClick={() => {
+                  onUpdateDurationDays?.(preset.days);
+                  onUpdateTravelersCount?.(preset.count);
+                  onUpdateBudgetAmount?.(preset.budget);
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-50 hover:bg-indigo-50 border border-slate-200/80 hover:border-indigo-300 text-slate-700 hover:text-indigo-700 font-semibold shrink-0 transition-all text-[11px] whitespace-nowrap cursor-pointer"
+              >
+                <span>{preset.emoji}</span>
+                <span>{preset.label}</span>
+                <span className="text-slate-400 font-medium">({preset.meta})</span>
+              </button>
+            ))}
+          </div>
 
-        {/* Floating Luxury Search Capsule */}
-        <div className="relative bg-white/95 backdrop-blur-xl border border-slate-200/90 rounded-2xl sm:rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.05)] hover:shadow-[0_12px_40px_rgba(79,70,229,0.08)] transition-all">
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-[1.35fr_1.35fr_0.95fr_0.7fr_0.75fr_0.9fr_auto] divide-y md:divide-y-0 md:divide-x divide-slate-100">
+          {/* ROW 1: Primary Route (From -> To -> CTA) */}
+          <div className="grid grid-cols-1 lg:grid-cols-[1fr_1fr_auto] gap-3 items-stretch">
             {/* 1. Starting Point */}
-            <div className="relative px-4 py-3">
+            <div className="relative bg-slate-50/80 hover:bg-slate-50 border border-slate-200/80 hover:border-indigo-300 rounded-2xl px-4 py-2.5 transition-all">
               <button
                 type="button"
                 onClick={() => setOpenDropdown((prev) => (prev === 'origin' ? null : 'origin'))}
                 className="w-full text-left focus:outline-none group"
               >
-                <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-0.5">
-                  {t('whereStarting', 'Where are you starting?')}
+                <span className="block text-[11px] font-semibold text-slate-500 mb-1 whitespace-nowrap">
+                  {t('whereStarting', 'Starting from')}
                 </span>
-                <span className="flex items-center justify-between gap-2 text-sm font-bold text-slate-900 truncate">
-                  <span className="inline-flex items-center gap-2 truncate">
-                    <span className="w-6 h-6 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+                <span className="flex items-center justify-between gap-2 text-sm font-bold text-slate-900">
+                  <span className="inline-flex items-center gap-2.5 min-w-0">
+                    <span className="w-7 h-7 rounded-xl bg-sky-100/80 text-sky-600 flex items-center justify-center shrink-0">
                       <Navigation className="w-3.5 h-3.5" />
                     </span>
                     <span className="truncate">{shortOrigin}</span>
                   </span>
-                  <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  <ChevronDown className="w-4 h-4 text-slate-400 shrink-0" />
                 </span>
               </button>
 
               {openDropdown === 'origin' && (
-                <div className="absolute left-0 top-full mt-2 w-80 bg-white border border-slate-200 rounded-2xl shadow-xl p-3 z-50 space-y-2.5">
+                <div className="absolute left-0 top-full mt-2 w-80 max-w-[calc(100vw-2rem)] bg-white border border-slate-200 rounded-2xl shadow-2xl p-3 z-50 space-y-2.5">
                   <div className="relative">
                     <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
@@ -378,30 +357,30 @@ export const TripWorkflowHeader: React.FC<TripWorkflowHeaderProps> = ({
             </div>
 
             {/* 2. Destination */}
-            <div className="relative px-4 py-3">
+            <div className="relative bg-slate-50/80 hover:bg-slate-50 border border-slate-200/80 hover:border-indigo-300 rounded-2xl px-4 py-2.5 transition-all">
               <button
                 type="button"
                 onClick={() => setOpenDropdown((prev) => (prev === 'destination' ? null : 'destination'))}
                 className="w-full text-left focus:outline-none"
               >
-                <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-0.5">
-                  {t('whereGoing', 'Where do you want to go?')}
+                <span className="block text-[11px] font-semibold text-slate-500 mb-1 whitespace-nowrap">
+                  {t('whereGoing', 'Going to')}
                 </span>
-                <span className="flex items-center justify-between gap-2 text-sm font-bold text-slate-900 truncate">
-                  <span className="inline-flex items-center gap-2 truncate">
-                    <span className="w-6 h-6 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                <span className="flex items-center justify-between gap-2 text-sm font-bold text-slate-900">
+                  <span className="inline-flex items-center gap-2.5 min-w-0">
+                    <span className="w-7 h-7 rounded-xl bg-indigo-100/80 text-indigo-600 flex items-center justify-center shrink-0">
                       <MapPin className="w-3.5 h-3.5" />
                     </span>
-                    <span className="truncate">
-                      {selectedRegion ? selectedRegion.name : t('discoverSomewhereWonderful', 'Choose destination')}
+                    <span className={`truncate ${selectedRegion ? 'text-slate-900' : 'text-slate-500 font-semibold'}`}>
+                      {selectedRegion ? selectedRegion.name : 'Choose a destination...'}
                     </span>
                   </span>
-                  <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  <ChevronDown className="w-4 h-4 text-slate-400 shrink-0" />
                 </span>
               </button>
 
               {openDropdown === 'destination' && (
-                <div className="absolute left-0 top-full mt-2 w-80 bg-white border border-slate-200 rounded-2xl shadow-xl p-3 z-50 space-y-2.5">
+                <div className="absolute left-0 top-full mt-2 w-80 max-w-[calc(100vw-2rem)] bg-white border border-slate-200 rounded-2xl shadow-2xl p-3 z-50 space-y-2.5">
                   <form onSubmit={handleCustomDestinationSelect} className="flex gap-1.5">
                     <div className="relative flex-1">
                       <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -446,13 +425,30 @@ export const TripWorkflowHeader: React.FC<TripWorkflowHeaderProps> = ({
               )}
             </div>
 
+            {/* Primary CTA Button */}
+            <button
+              type="button"
+              onClick={handlePrimaryPlanClick}
+              className="px-8 py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 via-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white text-sm font-bold shadow-md shadow-indigo-500/25 hover:shadow-lg hover:shadow-indigo-500/35 active:scale-[0.98] transition-all whitespace-nowrap flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <Sparkles className="w-4 h-4 text-amber-300 shrink-0" />
+              <span>
+                {itemsInPlanCount > 0
+                  ? `${t('planMyTrip', 'Plan my trip')} (${itemsInPlanCount})`
+                  : t('planMyTrip', 'Plan my trip')}
+              </span>
+            </button>
+          </div>
+
+          {/* ROW 2: Spacious 4-Column Trip Parameters (Date · Duration · Travellers · Budget) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {/* 3. Travel Date */}
-            <div className="px-4 py-3">
-              <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-0.5" htmlFor="nj-travel-date">
-                {t('whenTravelling', 'When are you travelling?')}
+            <div className="bg-slate-50/80 border border-slate-200/80 focus-within:border-indigo-400 focus-within:bg-white rounded-2xl px-4 py-2.5 transition-all">
+              <label className="block text-[11px] font-semibold text-slate-500 mb-1 whitespace-nowrap" htmlFor="nj-travel-date">
+                {t('whenTravelling', 'Travel Date')}
               </label>
-              <div className="flex items-center gap-2">
-                <span className="w-6 h-6 rounded-lg bg-violet-50 text-violet-600 flex items-center justify-center shrink-0">
+              <div className="flex items-center gap-2.5">
+                <span className="w-7 h-7 rounded-xl bg-violet-100/80 text-violet-600 flex items-center justify-center shrink-0">
                   <Calendar className="w-3.5 h-3.5" />
                 </span>
                 <input
@@ -460,25 +456,25 @@ export const TripWorkflowHeader: React.FC<TripWorkflowHeaderProps> = ({
                   type="date"
                   value={travelDate}
                   onChange={(e) => setTravelDate(e.target.value)}
-                  className="w-full bg-transparent text-sm font-bold text-slate-900 focus:outline-none"
+                  className="w-full min-w-0 bg-transparent text-sm font-bold text-slate-900 focus:outline-none"
                 />
               </div>
             </div>
 
             {/* 4. Duration Days */}
-            <div className="px-4 py-3">
-              <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-0.5" htmlFor="nj-trip-days">
-                {t('howManyDays', 'How many days?')}
+            <div className="bg-slate-50/80 border border-slate-200/80 focus-within:border-indigo-400 focus-within:bg-white rounded-2xl px-4 py-2.5 transition-all">
+              <label className="block text-[11px] font-semibold text-slate-500 mb-1 whitespace-nowrap" htmlFor="nj-trip-days">
+                {t('howManyDays', 'Duration')}
               </label>
-              <div className="flex items-center gap-2">
-                <span className="w-6 h-6 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
+              <div className="flex items-center gap-2.5">
+                <span className="w-7 h-7 rounded-xl bg-purple-100/80 text-purple-600 flex items-center justify-center shrink-0">
                   <Clock className="w-3.5 h-3.5" />
                 </span>
                 <select
                   id="nj-trip-days"
                   value={tripDurationDays}
                   onChange={(e) => onUpdateDurationDays?.(Number(e.target.value))}
-                  className="w-full bg-transparent text-sm font-bold text-slate-900 focus:outline-none cursor-pointer"
+                  className="w-full min-w-0 bg-transparent text-sm font-bold text-slate-900 focus:outline-none cursor-pointer"
                 >
                   {[1, 2, 3, 4, 5, 6, 7, 10, 14].map((d) => (
                     <option key={d} value={d}>
@@ -490,19 +486,19 @@ export const TripWorkflowHeader: React.FC<TripWorkflowHeaderProps> = ({
             </div>
 
             {/* 5. Travellers */}
-            <div className="px-4 py-3">
-              <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-0.5" htmlFor="nj-travellers">
-                {t('howManyTravelers', 'How many travellers?')}
+            <div className="bg-slate-50/80 border border-slate-200/80 focus-within:border-indigo-400 focus-within:bg-white rounded-2xl px-4 py-2.5 transition-all">
+              <label className="block text-[11px] font-semibold text-slate-500 mb-1 whitespace-nowrap" htmlFor="nj-travellers">
+                {t('howManyTravelers', 'Travellers')}
               </label>
-              <div className="flex items-center gap-2">
-                <span className="w-6 h-6 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+              <div className="flex items-center gap-2.5">
+                <span className="w-7 h-7 rounded-xl bg-blue-100/80 text-blue-600 flex items-center justify-center shrink-0">
                   <Users className="w-3.5 h-3.5" />
                 </span>
                 <select
                   id="nj-travellers"
                   value={travelersCount}
                   onChange={(e) => onUpdateTravelersCount?.(Number(e.target.value))}
-                  className="w-full bg-transparent text-sm font-bold text-slate-900 focus:outline-none cursor-pointer"
+                  className="w-full min-w-0 bg-transparent text-sm font-bold text-slate-900 focus:outline-none cursor-pointer"
                 >
                   {[1, 2, 3, 4, 5, 6, 8, 10, 12].map((n) => (
                     <option key={n} value={n}>
@@ -514,15 +510,15 @@ export const TripWorkflowHeader: React.FC<TripWorkflowHeaderProps> = ({
             </div>
 
             {/* 6. Budget */}
-            <div className="px-4 py-3">
-              <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-0.5" htmlFor="nj-budget">
-                {t('whatsYourBudget', "What's your budget?")}
+            <div className="bg-slate-50/80 border border-slate-200/80 focus-within:border-indigo-400 focus-within:bg-white rounded-2xl px-4 py-2.5 transition-all">
+              <label className="block text-[11px] font-semibold text-slate-500 mb-1 whitespace-nowrap" htmlFor="nj-budget">
+                {t('whatsYourBudget', 'Budget')}
               </label>
-              <div className="flex items-center gap-1.5">
-                <span className="w-6 h-6 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+              <div className="flex items-center gap-2">
+                <span className="w-7 h-7 rounded-xl bg-amber-100/80 text-amber-600 flex items-center justify-center shrink-0">
                   <Wallet className="w-3.5 h-3.5" />
                 </span>
-                <span className="text-sm font-bold text-slate-500">{currencySymbol}</span>
+                <span className="text-sm font-bold text-slate-500 shrink-0">{currencySymbol}</span>
                 <input
                   id="nj-budget"
                   type="number"
@@ -534,129 +530,113 @@ export const TripWorkflowHeader: React.FC<TripWorkflowHeaderProps> = ({
                     const val = e.target.value.trim();
                     onUpdateBudgetAmount?.(val ? Math.max(0, Number(val)) : undefined);
                   }}
-                  className="w-full bg-transparent text-sm font-bold text-slate-900 placeholder-slate-400 focus:outline-none"
+                  className="w-full min-w-0 bg-transparent text-sm font-bold text-slate-900 placeholder-slate-400 focus:outline-none"
                 />
               </div>
             </div>
+          </div>
 
-            {/* Primary CTA Button */}
-            <div className="p-2 flex items-center justify-end">
-              <button
-                type="button"
-                onClick={handlePrimaryPlanClick}
-                className="w-full xl:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 via-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white text-sm font-bold shadow-md shadow-indigo-500/25 hover:shadow-lg hover:shadow-indigo-500/35 active:scale-[0.98] transition-all whitespace-nowrap flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <Sparkles className="w-4 h-4 text-amber-300" />
-                <span>
-                  {itemsInPlanCount > 0
-                    ? `${t('planMyTrip', 'Plan my trip')} (${itemsInPlanCount})`
-                    : t('planMyTrip', 'Plan my trip')}
+          {/* Utility Strip inside Card Footer */}
+          <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
+            <div className="flex flex-wrap items-center gap-3">
+              {itemsInPlanCount > 0 ? (
+                <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50/70 border border-indigo-200/70 text-slate-700 font-medium">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                  <strong className="font-bold text-indigo-700">{itemsInPlanCount}</strong>{' '}
+                  {itemsInPlanCount === 1 ? 'stop' : 'stops'} {t('stopsPlanned', 'planned')}
+                  {totalEstimatedCost > 0 && (
+                    <>
+                      {' '}· Est. <span className="font-bold text-slate-900">{currencySymbol}{totalEstimatedCost.toLocaleString()}</span>
+                    </>
+                  )}
                 </span>
-              </button>
+              ) : (
+                <span className="text-slate-500 text-xs">
+                  💡 Choose a destination or tap a preset above to craft your itinerary.
+                </span>
+              )}
+
+              {selectedDestinations.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setShowDetailsStrip((v) => !v)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-50 hover:bg-indigo-50 border border-slate-200 text-indigo-600 font-semibold transition-all cursor-pointer"
+                >
+                  <Compass className="w-3.5 h-3.5" />
+                  <span>{showDetailsStrip ? 'Hide stops' : 'View stops'}</span>
+                </button>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {itemsInPlanCount > 0 && onSaveTrip && (
+                <button
+                  type="button"
+                  onClick={onSaveTrip}
+                  disabled={isSavingTrip}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold border border-rose-200 transition-colors cursor-pointer"
+                >
+                  <Bookmark className="w-3.5 h-3.5" />
+                  <span>{isSavingTrip ? 'Saving...' : t('saveTrip', 'Save trip')}</span>
+                </button>
+              )}
+              {onFocusStartingPointOnMap && (
+                <button
+                  type="button"
+                  onClick={onFocusStartingPointOnMap}
+                  className="px-3.5 py-1.5 rounded-full bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-600 hover:text-slate-900 font-semibold transition-colors cursor-pointer"
+                >
+                  {t('focusOriginOnMap', 'Focus origin on map')}
+                </button>
+              )}
+              {onAutoFillPlan && (
+                <button
+                  type="button"
+                  onClick={onAutoFillPlan}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold border border-indigo-200 transition-colors cursor-pointer"
+                >
+                  <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
+                  <span>{t('autoFillRoute', 'Auto-fill route')}</span>
+                </button>
+              )}
+              {itemsInPlanCount > 0 && onClearItinerary && (
+                <button
+                  type="button"
+                  onClick={onClearItinerary}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full hover:bg-rose-50 text-slate-400 hover:text-rose-600 font-semibold transition-colors cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>{t('resetPlan', 'Reset')}</span>
+                </button>
+              )}
             </div>
           </div>
+
+          {/* Expandable Selected Stops */}
+          {showDetailsStrip && selectedDestinations.length > 0 && (
+            <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2">
+              {selectedDestinations.map((dest) => (
+                <span
+                  key={dest.id}
+                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 hover:border-indigo-300 transition-all"
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-indigo-500" />
+                  <span>{dest.name}</span>
+                  {onRemoveDestination && (
+                    <button
+                      type="button"
+                      onClick={() => onRemoveDestination(dest)}
+                      aria-label={`Remove ${dest.name}`}
+                      className="text-slate-400 hover:text-rose-500 p-0.5 rounded-full hover:bg-rose-50 transition-colors"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  )}
+                </span>
+              ))}
+            </div>
+          )}
         </div>
-
-        {/* Quiet Utility Footer Strip */}
-        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
-          <div className="flex flex-wrap items-center gap-3">
-            {itemsInPlanCount > 0 ? (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-slate-200 shadow-xs text-slate-700 font-medium">
-                <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                <strong className="font-bold text-indigo-600">{itemsInPlanCount}</strong>{' '}
-                {itemsInPlanCount === 1 ? 'stop' : 'stops'} {t('stopsPlanned', 'planned')}
-                {totalEstimatedCost > 0 && (
-                  <>
-                    {' '}· Est. <span className="font-bold text-slate-900">{currencySymbol}{totalEstimatedCost.toLocaleString()}</span>
-                  </>
-                )}
-              </span>
-            ) : (
-              <span className="text-slate-500 text-[11px]">
-                💡 Pick a destination or choose a quick vibe above to start your journey.
-              </span>
-            )}
-
-            {selectedDestinations.length > 0 && (
-              <button
-                type="button"
-                onClick={() => setShowDetailsStrip((v) => !v)}
-                className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white hover:bg-slate-50 border border-slate-200 shadow-xs text-indigo-600 font-semibold transition-all cursor-pointer"
-              >
-                <Compass className="w-3.5 h-3.5" />
-                <span>{showDetailsStrip ? 'Hide selected stops' : 'View selected stops'}</span>
-              </button>
-            )}
-          </div>
-
-          <div className="flex items-center gap-2">
-            {itemsInPlanCount > 0 && onSaveTrip && (
-              <button
-                type="button"
-                onClick={onSaveTrip}
-                disabled={isSavingTrip}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-rose-50 hover:bg-rose-100/80 text-rose-600 font-bold border border-rose-200 shadow-xs transition-colors cursor-pointer"
-              >
-                <Bookmark className="w-3.5 h-3.5" />
-                <span>{isSavingTrip ? 'Saving...' : t('saveTrip', 'Save trip')}</span>
-              </button>
-            )}
-            {onFocusStartingPointOnMap && (
-              <button
-                type="button"
-                onClick={onFocusStartingPointOnMap}
-                className="px-3 py-1 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 hover:text-slate-900 font-semibold shadow-xs transition-colors cursor-pointer"
-              >
-                {t('focusOriginOnMap', 'Focus origin on map')}
-              </button>
-            )}
-            {onAutoFillPlan && (
-              <button
-                type="button"
-                onClick={onAutoFillPlan}
-                className="inline-flex items-center gap-1 px-3.5 py-1 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold border border-indigo-200 shadow-xs transition-colors cursor-pointer"
-              >
-                <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
-                <span>{t('autoFillRoute', 'Auto-fill route')}</span>
-              </button>
-            )}
-            {itemsInPlanCount > 0 && onClearItinerary && (
-              <button
-                type="button"
-                onClick={onClearItinerary}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full hover:bg-rose-50 text-slate-400 hover:text-rose-600 font-medium transition-colors cursor-pointer"
-              >
-                <Trash2 className="w-3 h-3" />
-                <span>{t('resetPlan', 'Reset')}</span>
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* Expandable Selected Stops */}
-        {showDetailsStrip && selectedDestinations.length > 0 && (
-          <div className="pt-2 flex flex-wrap items-center gap-2">
-            {selectedDestinations.map((dest) => (
-              <span
-                key={dest.id}
-                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-800 shadow-xs hover:border-indigo-300 transition-all"
-              >
-                <span className="w-1.5 h-1.5 rounded-full bg-indigo-500" />
-                <span>{dest.name}</span>
-                {onRemoveDestination && (
-                  <button
-                    type="button"
-                    onClick={() => onRemoveDestination(dest)}
-                    aria-label={`Remove ${dest.name}`}
-                    className="text-slate-400 hover:text-rose-500 p-0.5 rounded-full hover:bg-rose-50 transition-colors"
-                  >
-                    <X className="w-3 h-3" />
-                  </button>
-                )}
-              </span>
-            ))}
-          </div>
-        )}
       </div>
 
       <GoogleMapsLocationModal

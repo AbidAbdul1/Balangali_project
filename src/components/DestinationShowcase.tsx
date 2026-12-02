@@ -141,25 +141,25 @@ export const DestinationShowcase: React.FC<DestinationShowcaseProps> = ({
           <div className="absolute -bottom-24 -right-24 w-80 h-80 rounded-full bg-violet-500/25 blur-3xl" />
         </div>
 
-        <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center p-6 sm:p-10 lg:p-12">
+        <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-8 items-center p-6 sm:p-8 lg:p-10">
           <div className="lg:col-span-7 space-y-5">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-indigo-200 text-xs font-semibold">
               <span className="w-2 h-2 rounded-full bg-sky-400 animate-pulse" />
               <span>AI-Powered Travel Companion · Live Weather &amp; Routes</span>
             </div>
 
-            <h1 className="font-display text-3xl sm:text-5xl font-extrabold leading-[1.08] tracking-tight text-white">
+            <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-[1.1] tracking-tight text-white">
               {t('discoverSomewhereWonderful', 'Discover somewhere wonderful.')}
             </h1>
 
-            <p className="text-sm sm:text-base text-indigo-100/85 leading-relaxed max-w-xl">
-              Curated iconic stops, effortless day-by-day itineraries, real-time traffic &amp; weather insights, and instant group expense rooms — all crafted in one seamless workspace.
+            <p className="text-sm sm:text-base text-indigo-100/85 leading-relaxed max-w-lg">
+              Curated iconic stops, effortless day-by-day itineraries, real-time traffic &amp; weather insights, and instant group expense rooms — all in one seamless workspace.
             </p>
 
             {/* Elevated Glass Search Bar */}
             <form
               onSubmit={handleSearchSubmit}
-              className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-2 max-w-xl"
+              className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-1 max-w-lg"
             >
               <div className="relative flex-1">
                 <Search className="w-4 h-4 text-indigo-200 absolute left-4 top-1/2 -translate-y-1/2" />
@@ -167,8 +167,8 @@ export const DestinationShowcase: React.FC<DestinationShowcaseProps> = ({
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search any city worldwide (Goa, Paris, Tokyo, Jaipur)..."
-                  className="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 text-sm text-white placeholder-indigo-200/70 focus:outline-none focus:bg-white/15 focus:border-indigo-400 transition-all"
+                  placeholder="Search any city (Goa, Paris, Tokyo...)"
+                  className="w-full pl-11 pr-4 py-3 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 text-sm text-white placeholder-indigo-200/75 focus:outline-none focus:bg-white/15 focus:border-indigo-400 transition-all"
                 />
               </div>
 
@@ -181,7 +181,7 @@ export const DestinationShowcase: React.FC<DestinationShowcaseProps> = ({
                     gridRef.current?.scrollIntoView({ behavior: 'smooth' });
                   }
                 }}
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 hover:from-indigo-400 hover:to-fuchsia-400 text-white text-sm font-bold shadow-lg shadow-indigo-950/40 active:scale-[0.98] transition-all shrink-0 cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 hover:from-indigo-400 hover:to-fuchsia-400 text-white text-sm font-bold shadow-lg shadow-indigo-950/40 active:scale-[0.98] transition-all shrink-0 whitespace-nowrap cursor-pointer"
               >
                 {isSearching ? (
                   <>
