@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, Suspense, lazy } from 'react';
 import {
   MapPin,
   Calendar,
@@ -20,7 +20,10 @@ import { useLanguage } from '../context/LanguageContext';
 import { ALL_REGIONS, WorldRegion } from '../data/destinations';
 import { Destination } from '../types/travel';
 import { detectLaptopLocation } from '../utils/locationService';
-import { GoogleMapsLocationModal } from './GoogleMapsLocationModal';
+
+const GoogleMapsLocationModal = lazy(() =>
+  import('./GoogleMapsLocationModal').then((m) => ({ default: m.GoogleMapsLocationModal }))
+);
 
 interface TripWorkflowHeaderProps {
   startingLocation: { name: string; latitude: number; longitude: number };
@@ -639,15 +642,19 @@ export const TripWorkflowHeader: React.FC<TripWorkflowHeaderProps> = ({
         </div>
       </div>
 
-      <GoogleMapsLocationModal
-        isOpen={isMapPickerOpen}
-        onClose={() => setIsMapPickerOpen(false)}
-        initialLocation={startingLocation}
-        onSelectLocation={(loc) => {
-          onSelectStartingLocation(loc);
-          setIsMapPickerOpen(false);
-        }}
-      />
+      {isMapPickerOpen && (
+        <Suspense fallback={null}>
+          <GoogleMapsLocationModal
+            isOpen={isMapPickerOpen}
+            onClose={() => setIsMapPickerOpen(false)}
+            initialLocation={startingLocation}
+            onSelectLocation={(loc) => {
+              onSelectStartingLocation(loc);
+              setIsMapPickerOpen(false);
+            }}
+          />
+        </Suspense>
+      )}
     </section>
   );
 };

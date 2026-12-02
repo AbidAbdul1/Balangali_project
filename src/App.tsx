@@ -68,7 +68,13 @@ import {
 
 export default function App() {
   const { t, currency, currencySymbol } = useLanguage();
-  const [activeTab, setActiveTab] = useState<NavTab>('explore');
+  const [activeTab, setActiveTab] = useState<NavTab>(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('room')) return 'budget';
+    }
+    return 'explore';
+  });
 
   // Active Region / Destination State (null by default - user selects destination manually)
   const [selectedRegion, setSelectedRegion] = useState<WorldRegion | null>(null);

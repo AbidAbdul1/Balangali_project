@@ -9,6 +9,14 @@ import { optionalAuth, AuthenticatedRequest } from './authRoutes.ts';
 
 export const budgetGroupRouter = Router();
 
+// Ensure live group room endpoints are never served stale by browser/CDN/proxy caches
+budgetGroupRouter.use('/trips', (_req: Request, res: Response, next) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  res.setHeader('Pragma', 'no-cache');
+  res.setHeader('Expires', '0');
+  next();
+});
+
 // Cached exchange rates (INR base)
 let rateCache: { base: string; rates: Record<string, number>; date: string; source: string; fetchedAt: number } = {
   base: 'INR',

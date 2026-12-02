@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, Suspense, lazy } from 'react';
 import {
   ItineraryPlan,
   ItineraryItem,
@@ -8,8 +8,11 @@ import {
   WeatherData,
   ReschedulePreview,
 } from '../types/travel';
-import { ItineraryCostPieChart } from './ItineraryCostPieChart';
 import { RouteModeComparisonModal } from './RouteModeComparisonModal';
+
+const ItineraryCostPieChart = lazy(() =>
+  import('./ItineraryCostPieChart').then((m) => ({ default: m.ItineraryCostPieChart }))
+);
 import {
   Calendar,
   Clock,
@@ -892,18 +895,20 @@ export const ItineraryBuilder: React.FC<ItineraryBuilderProps> = ({
 
       {(viewDisplayMode === 'cost_chart' || viewDisplayMode === 'combined') && (
         <div className="pt-4 border-t border-slate-200">
-          <ItineraryCostPieChart
-            itinerary={itinerary}
-            activeDayIndex={activeDayIndex}
-            onSelectDestination={onFocusDestination}
-            onOpenSegmentComparison={(itemId, dayNum) => {
-              const targetDay = itinerary.days.find((d) => d.dayNumber === dayNum);
-              const idx = targetDay?.items.findIndex((i) => i.id === itemId) ?? -1;
-              if (targetDay && idx >= 0) {
-                handleOpenModeComparison(targetDay.items[idx], idx > 0 ? targetDay.items[idx - 1] : null, dayNum);
-              }
-            }}
-          />
+          <Suspense fallback={<div className="p-8 text-center text-xs text-slate-500">Loading interactive cost breakdown chart...</div>}>
+            <ItineraryCostPieChart
+              itinerary={itinerary}
+              activeDayIndex={activeDayIndex}
+              onSelectDestination={onFocusDestination}
+              onOpenSegmentComparison={(itemId, dayNum) => {
+                const targetDay = itinerary.days.find((d) => d.dayNumber === dayNum);
+                const idx = targetDay?.items.findIndex((i) => i.id === itemId) ?? -1;
+                if (targetDay && idx >= 0) {
+                  handleOpenModeComparison(targetDay.items[idx], idx > 0 ? targetDay.items[idx - 1] : null, dayNum);
+                }
+              }}
+            />
+          </Suspense>
         </div>
       )}
 

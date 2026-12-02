@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   ExpenseCategory,
   ExpenseItem,
@@ -50,6 +50,34 @@ export interface BudgetGroupPanelProps {
   onJoinSharedTrip?: (trip: ItineraryPlan, tripId: string) => void;
 }
 
+const ACTIVE_ROOM_STORAGE_KEY = 'travelmate_active_room_id';
+
+function getOrCreateSessionRoomId(itineraryId?: string): string {
+  if (itineraryId && itineraryId !== 'trip-pilot-vijayawada-classic') {
+    return itineraryId;
+  }
+  try {
+    const saved = localStorage.getItem(ACTIVE_ROOM_STORAGE_KEY);
+    if (saved && saved.trim()) return saved.trim();
+    const fresh = `room_${Math.random().toString(36).slice(2, 10)}`;
+    localStorage.setItem(ACTIVE_ROOM_STORAGE_KEY, fresh);
+    return fresh;
+  } catch {
+    return itineraryId || `room_${Date.now().toString(36)}`;
+  }
+}
+
+function getAuthHeaders(extra: Record<string, string> = {}): Record<string, string> {
+  const headers: Record<string, string> = { ...extra };
+  try {
+    const token = localStorage.getItem('travelmate_auth_token');
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+  } catch {
+    // ignore storage access issues
+  }
+  return headers;
+}
+
 export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
   itinerary,
   travelersCount,
@@ -58,21 +86,27 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
   onJoinSharedTrip,
 }) => {
   const { t, currencySymbol } = useLanguage();
-  const initialTripId = itinerary?.id || 'trip-pilot-vijayawada-classic';
-  const [activeTripId, setActiveTripId] = useState<string>(initialTripId);
+  const [activeTripId, setActiveTripId] = useState<string>(() => getOrCreateSessionRoomId(itinerary?.id));
+  const lastMemberSigRef = useRef<string>('');
+  const hasAutoJoinedFromUrlRef = useRef<boolean>(false);
 
   useEffect(() => {
-    if (itinerary?.id && itinerary.id !== activeTripId) {
+    if (itinerary?.id && itinerary.id !== 'trip-pilot-vijayawada-classic' && itinerary.id !== activeTripId) {
       setActiveTripId(itinerary.id);
+      try {
+        localStorage.setItem(ACTIVE_ROOM_STORAGE_KEY, itinerary.id);
+      } catch {}
     }
   }, [itinerary?.id]);
 
   // Sync itinerary with SQLite trip record so joined companions immediately receive full itinerary details
   useEffect(() => {
     if (itinerary && itinerary.days && itinerary.days.length > 0) {
-      fetch(`/api/trips/${activeTripId}/sync-itinerary`, {
+      fetch(`/api/trips/${encodeURIComponent(activeTripId)}/sync-itinerary`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        cache: 'no-store',
+        headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({ itinerary }),
       }).catch(() => {});
     }
@@ -120,10 +154,16 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
   const loadAll = async (targetId: string = activeTripId) => {
     setIsLoadingAll(true);
     try {
+      const encodedId = encodeURIComponent(targetId);
+      const fetchOpts: RequestInit = {
+        credentials: 'include',
+        cache: 'no-store',
+        headers: getAuthHeaders(),
+      };
       const [expRes, memRes, balRes, rateRes] = await Promise.all([
-        fetch(`/api/trips/${targetId}/expenses`),
-        fetch(`/api/trips/${targetId}/members`),
-        fetch(`/api/trips/${targetId}/balances`),
+        fetch(`/api/trips/${encodedId}/expenses`, fetchOpts),
+        fetch(`/api/trips/${encodedId}/members`, fetchOpts),
+        fetch(`/api/trips/${encodedId}/balances`, fetchOpts),
         fetch('/api/currency/rates'),
       ]);
       if (expRes.ok) {
@@ -132,11 +172,17 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
       }
       if (memRes.ok) {
         const d = await memRes.json();
-        setMembers(d.members || []);
+        const nextMembers: GroupMember[] = d.members || [];
+        setMembers(nextMembers);
         setShareCode(d.shareCode || null);
-        if (d.members?.length > 0) {
-          setExpParticipantsText(d.members.map((m: GroupMember) => m.name).join(', '));
-          setExpPaidBy(d.members[0].name);
+        // Only refresh form defaults when the member roster actually changes so user typing isn't clobbered
+        const memberSig = nextMembers.map((m) => `${m.id}:${m.name}`).join('|');
+        if (nextMembers.length > 0 && memberSig !== lastMemberSigRef.current) {
+          lastMemberSigRef.current = memberSig;
+          setExpParticipantsText(nextMembers.map((m) => m.name).join(', '));
+          setExpPaidBy((prev) =>
+            nextMembers.some((m) => m.name === prev) ? prev : nextMembers[0].name
+          );
         }
       }
       if (balRes.ok) {
@@ -164,6 +210,34 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
     return () => clearInterval(interval);
   }, [activeTripId]);
 
+  // Auto-detect ?room=CODE deep link so shared WhatsApp/Telegram links join effortlessly
+  useEffect(() => {
+    if (hasAutoJoinedFromUrlRef.current || typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const roomParam = params.get('room');
+    if (roomParam && roomParam.trim().length >= 4) {
+      hasAutoJoinedFromUrlRef.current = true;
+      const clean = roomParam.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+      setJoinCodeInput(clean);
+      // Clean URL query param without reload
+      try {
+        params.delete('room');
+        const nextUrl = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ''}`;
+        window.history.replaceState({}, '', nextUrl);
+      } catch {}
+    }
+  }, []);
+
+  const handleCreateFreshRoom = () => {
+    const freshId = `room_${Math.random().toString(36).slice(2, 10)}`;
+    lastMemberSigRef.current = '';
+    try {
+      localStorage.setItem(ACTIVE_ROOM_STORAGE_KEY, freshId);
+    } catch {}
+    setActiveTripId(freshId);
+    onNotify('Created a brand-new private Trip Room!');
+  };
+
   const parsedParticipants = expParticipantsText
     .split(',')
     .map((s) => s.trim())
@@ -183,9 +257,11 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
       percentage: expSplitType === 'percentage' ? parseFloat(expCustomValues[name] || '0') : undefined,
     }));
 
-    const res = await fetch(`/api/trips/${activeTripId}/expenses`, {
+    const res = await fetch(`/api/trips/${encodeURIComponent(activeTripId)}/expenses`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      cache: 'no-store',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({
         title: expTitle.trim(),
         category: expCategory,
@@ -209,14 +285,21 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
   };
 
   const handleDeleteExpense = async (expenseId: string) => {
-    await fetch(`/api/trips/${activeTripId}/expenses/${expenseId}`, { method: 'DELETE' });
+    await fetch(`/api/trips/${encodeURIComponent(activeTripId)}/expenses/${encodeURIComponent(expenseId)}`, {
+      method: 'DELETE',
+      credentials: 'include',
+      cache: 'no-store',
+      headers: getAuthHeaders(),
+    });
     loadAll();
   };
 
   const handleSettleDebt = async (debt: BalanceDebt) => {
-    const res = await fetch(`/api/trips/${activeTripId}/settlements`, {
+    const res = await fetch(`/api/trips/${encodeURIComponent(activeTripId)}/settlements`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      cache: 'no-store',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({
         fromName: debt.from,
         toName: debt.to,
@@ -237,9 +320,11 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
       onNotify('Enter the companion\'s name.');
       return;
     }
-    const res = await fetch(`/api/trips/${activeTripId}/members`, {
+    const res = await fetch(`/api/trips/${encodeURIComponent(activeTripId)}/members`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      cache: 'no-store',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({
         name: memberName.trim(),
         email: memberEmail.trim(),
@@ -269,7 +354,9 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
     try {
       const res = await fetch(`/api/trips/join/${encodeURIComponent(cleanCode)}`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        cache: 'no-store',
+        headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({
           name: joinNameInput.trim() || undefined,
         }),
@@ -279,6 +366,10 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
         setJoinCodeInput('');
         setJoinNameInput('');
         if (data.tripId) {
+          lastMemberSigRef.current = '';
+          try {
+            localStorage.setItem(ACTIVE_ROOM_STORAGE_KEY, data.tripId);
+          } catch {}
           setActiveTripId(data.tripId);
           loadAll(data.tripId);
         }
@@ -296,10 +387,17 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
     }
   };
 
+  const getRoomShareUrl = () => {
+    if (typeof window === 'undefined') return '';
+    const code = shareCode || '';
+    return code ? `${window.location.origin}/?room=${encodeURIComponent(code)}` : window.location.origin;
+  };
+
   const getShareText = () => {
     const tripTitle = itinerary?.title || 'Trip';
     const code = shareCode || 'TRAVEL';
-    return `Join our trip group for "${tripTitle}" on AI-TravelMate!\nRoom Code: ${code}\nEnter this code in your AI-TravelMate app under "Group & Split" to join.`;
+    const link = getRoomShareUrl();
+    return `Join our trip group for "${tripTitle}" on AI-TravelMate!\nRoom Code: ${code}\nDirect Link: ${link}`;
   };
 
   const handleCopyCode = () => {
@@ -314,7 +412,7 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
   const handleShareAllApps = async () => {
     if (!shareCode) return;
     const shareText = getShareText();
-    const shareUrl = typeof window !== 'undefined' ? window.location.href : '';
+    const shareUrl = getRoomShareUrl();
     if (typeof navigator !== 'undefined' && navigator.share) {
       try {
         await navigator.share({
@@ -329,7 +427,7 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
       }
     }
     // Fallback: copy formatted text to clipboard
-    navigator.clipboard.writeText(`${shareText}\n${shareUrl}`);
+    navigator.clipboard.writeText(shareText);
     onNotify('Room invite link & code copied! Paste into any chat app.');
   };
 
@@ -434,6 +532,16 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
               >
                 {copiedCode ? <Check className="w-4 h-4 text-emerald-300" /> : <Copy className="w-4 h-4" />}
                 <span>{copiedCode ? 'Copied!' : t('copyCode', 'Copy Code')}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleCreateFreshRoom}
+                title="Create a fresh private room code"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-3.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-indigo-100 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap"
+              >
+                <Plus className="w-4 h-4" />
+                <span>New Room</span>
               </button>
             </div>
           </div>

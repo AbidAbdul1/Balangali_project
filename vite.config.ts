@@ -15,6 +15,21 @@ export default defineConfig(() => {
         '@': path.resolve(import.meta.dirname || '.', '.'),
       },
     },
+    build: {
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [
+              { name: 'leaflet-vendor', test: /node_modules[\\/]leaflet/ },
+              { name: 'd3-vendor', test: /node_modules[\\/]d3/ },
+              { name: 'motion-vendor', test: /node_modules[\\/](motion|framer-motion)/ },
+              { name: 'lucide-vendor', test: /node_modules[\\/]lucide-react/ },
+              { name: 'react-vendor', test: /node_modules[\\/](react|react-dom|scheduler)/ },
+            ],
+          },
+        },
+      },
+    },
     server: {
       hmr: process.env.DISABLE_HMR !== 'true',
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
