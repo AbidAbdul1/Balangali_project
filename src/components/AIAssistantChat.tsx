@@ -111,7 +111,7 @@ export const AIAssistantChat: React.FC<AIAssistantChatProps> = ({
             key={prompt}
             type="button"
             onClick={() => handleSendMessage(prompt)}
-            className="px-3.5 py-1.5 rounded-full bg-slate-50 border border-slate-300 hover:border-[#166534] hover:bg-white text-xs font-medium text-slate-700 transition-colors shadow-2xs"
+            className="px-3.5 py-1.5 rounded-full bg-slate-50 border border-slate-300 hover:border-[#4F46E5] hover:bg-white text-xs font-medium text-slate-700 transition-colors shadow-2xs"
           >
             {prompt}
           </button>
@@ -127,7 +127,7 @@ export const AIAssistantChat: React.FC<AIAssistantChatProps> = ({
               <div
                 className={`max-w-[85%] sm:max-w-[78%] rounded-2xl px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap ${
                   isUser
-                    ? 'bg-[#166534] text-white shadow-xs'
+                    ? 'bg-[#4F46E5] text-white shadow-xs'
                     : 'bg-slate-50 border border-slate-200 text-slate-900 shadow-2xs'
                 }`}
               >
@@ -140,7 +140,7 @@ export const AIAssistantChat: React.FC<AIAssistantChatProps> = ({
                         key={place}
                         type="button"
                         onClick={() => onSelectDestinationByName?.(place)}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#166534] hover:underline"
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#4F46E5] hover:underline"
                       >
                         <MapPin className="w-3 h-3 text-orange-600" />
                         <span>{place}</span>
@@ -156,7 +156,7 @@ export const AIAssistantChat: React.FC<AIAssistantChatProps> = ({
 
         {isLoading && (
           <div className="flex items-center gap-2 text-xs text-slate-500">
-            <Loader2 className="w-4 h-4 animate-spin text-[#166534]" />
+            <Loader2 className="w-4 h-4 animate-spin text-[#4F46E5]" />
             <span>Thinking through your route...</span>
           </div>
         )}
@@ -176,13 +176,13 @@ export const AIAssistantChat: React.FC<AIAssistantChatProps> = ({
           value={inputText}
           onChange={(e) => setInputText(e.target.value)}
           placeholder="Ask about opening hours, transit options, food streets, or rainy-day swaps..."
-          className="flex-1 px-4 py-3 rounded-full bg-slate-50 border border-slate-300 text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#166534]"
+          className="flex-1 px-4 py-3 rounded-full bg-slate-50 border border-slate-300 text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#4F46E5]"
         />
         <button
           type="submit"
           disabled={isLoading || !inputText.trim()}
           aria-label="Send message"
-          className="px-5 py-3 rounded-full bg-[#166534] hover:bg-[#14532D] text-white text-sm font-semibold inline-flex items-center gap-2 disabled:opacity-40 shadow-xs transition-colors"
+          className="px-5 py-3 rounded-full bg-[#4F46E5] hover:bg-[#4338CA] text-white text-sm font-semibold inline-flex items-center gap-2 disabled:opacity-40 shadow-xs transition-colors"
         >
           <Send className="w-4 h-4" />
           <span className="hidden sm:inline">Ask</span>

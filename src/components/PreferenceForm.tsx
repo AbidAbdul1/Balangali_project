@@ -141,11 +141,11 @@ export const PreferenceForm: React.FC<PreferenceFormProps> = ({
       <div className="space-y-2.5 pt-2 border-t border-slate-200">
         <label className="block text-xs font-bold text-slate-600">Starting Hub</label>
         <div className="flex items-center gap-2 text-sm text-slate-900">
-          <Navigation className="w-4 h-4 text-[#166534] shrink-0" />
+          <Navigation className="w-4 h-4 text-[#4F46E5] shrink-0" />
           <select
             value={WORLDWIDE_PRESET_ORIGINS.findIndex((p) => p.name === preferences.startingLocation.name)}
             onChange={(e) => handleOriginChange(Number(e.target.value))}
-            className="w-full py-2 px-3 rounded-xl bg-slate-50 border border-slate-300 text-sm text-slate-900 font-medium focus:bg-white focus:outline-none focus:border-[#166534]"
+            className="w-full py-2 px-3 rounded-xl bg-slate-50 border border-slate-300 text-sm text-slate-900 font-medium focus:bg-white focus:outline-none focus:border-[#4F46E5]"
           >
             <option value={-1}>{preferences.startingLocation.name}</option>
             {WORLDWIDE_PRESET_ORIGINS.map((origin, idx) => (
@@ -163,7 +163,7 @@ export const PreferenceForm: React.FC<PreferenceFormProps> = ({
             value={citySearch}
             onChange={(e) => handleSearchWorldwide(e.target.value)}
             placeholder="Or type any starting city..."
-            className="w-full pl-8 pr-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#166534]"
+            className="w-full pl-8 pr-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#4F46E5]"
           />
           {isGeocoding && (
             <span className="text-[11px] text-slate-500 block mt-1">Searching locations...</span>
@@ -202,8 +202,8 @@ export const PreferenceForm: React.FC<PreferenceFormProps> = ({
                 onClick={() => toggleInterest(item.id)}
                 className={`px-3.5 py-1.5 rounded-full text-xs font-semibold shadow-xs transition-colors ${
                   active
-                    ? 'bg-[#166534] text-white'
-                    : 'bg-white border border-slate-300 text-slate-700 hover:border-[#166534] hover:text-[#166534]'
+                    ? 'bg-[#4F46E5] text-white'
+                    : 'bg-white border border-slate-300 text-slate-700 hover:border-[#4F46E5] hover:text-[#4F46E5]'
                 }`}
               >
                 {item.label}
@@ -225,7 +225,7 @@ export const PreferenceForm: React.FC<PreferenceFormProps> = ({
                 budget: e.target.value as 'budget' | 'moderate' | 'luxury',
               })
             }
-            className="w-full py-2 px-3 rounded-xl bg-slate-50 border border-slate-300 text-sm text-slate-900 font-medium focus:bg-white focus:outline-none focus:border-[#166534]"
+            className="w-full py-2 px-3 rounded-xl bg-slate-50 border border-slate-300 text-sm text-slate-900 font-medium focus:bg-white focus:outline-none focus:border-[#4F46E5]"
           >
             <option value="budget">Budget friendly</option>
             <option value="moderate">Moderate comfort</option>
@@ -250,7 +250,7 @@ export const PreferenceForm: React.FC<PreferenceFormProps> = ({
                 customBudgetAmount: raw ? Number(raw) : undefined,
               });
             }}
-            className="w-full py-2 px-3 rounded-xl bg-slate-50 border border-slate-300 text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#166534]"
+            className="w-full py-2 px-3 rounded-xl bg-slate-50 border border-slate-300 text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#4F46E5]"
           />
         </div>
 
@@ -264,7 +264,7 @@ export const PreferenceForm: React.FC<PreferenceFormProps> = ({
                 travelMode: e.target.value as 'driving' | 'transit' | 'walking' | 'flight',
               })
             }
-            className="w-full py-2 px-3 rounded-xl bg-slate-50 border border-slate-300 text-sm text-slate-900 font-medium focus:bg-white focus:outline-none focus:border-[#166534]"
+            className="w-full py-2 px-3 rounded-xl bg-slate-50 border border-slate-300 text-sm text-slate-900 font-medium focus:bg-white focus:outline-none focus:border-[#4F46E5]"
           >
             <option value="driving">Cab / Car</option>
             <option value="transit">Public Transit</option>
@@ -279,7 +279,7 @@ export const PreferenceForm: React.FC<PreferenceFormProps> = ({
             type="time"
             value={preferences.departureTime}
             onChange={(e) => onUpdatePreferences({ ...preferences, departureTime: e.target.value })}
-            className="w-full py-2 px-3 rounded-xl bg-slate-50 border border-slate-300 text-sm text-slate-900 font-medium focus:bg-white focus:outline-none focus:border-[#166534]"
+            className="w-full py-2 px-3 rounded-xl bg-slate-50 border border-slate-300 text-sm text-slate-900 font-medium focus:bg-white focus:outline-none focus:border-[#4F46E5]"
           />
         </div>
       </div>
@@ -316,7 +316,7 @@ export const PreferenceForm: React.FC<PreferenceFormProps> = ({
                   step={0.05}
                   value={preferences.scoringWeights[w.key]}
                   onChange={(e) => handleWeightChange(w.key, parseFloat(e.target.value))}
-                  className="w-full accent-[#166534]"
+                  className="w-full accent-[#4F46E5]"
                 />
               </div>
             ))}
@@ -324,7 +324,7 @@ export const PreferenceForm: React.FC<PreferenceFormProps> = ({
             <button
               type="button"
               onClick={handleResetWeights}
-              className="text-xs font-semibold text-[#166534] hover:underline"
+              className="text-xs font-semibold text-[#4F46E5] hover:underline"
             >
               Reset default balance
             </button>
@@ -335,7 +335,7 @@ export const PreferenceForm: React.FC<PreferenceFormProps> = ({
       <button
         type="submit"
         disabled={isLoading}
-        className="w-full py-3 rounded-full bg-[#166534] hover:bg-[#14532D] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 shadow-xs transition-colors disabled:opacity-50"
+        className="w-full py-3 rounded-full bg-[#4F46E5] hover:bg-[#4338CA] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 shadow-xs transition-colors disabled:opacity-50"
       >
         <Sparkles className="w-4 h-4" />
         <span>{isLoading ? 'Scoring matches...' : 'Rank destinations for me'}</span>

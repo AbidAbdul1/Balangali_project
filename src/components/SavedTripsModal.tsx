@@ -89,7 +89,7 @@ export const SavedTripsModal: React.FC<SavedTripsModalProps> = ({
                 return (
                   <article
                     key={trip.id}
-                    className="overflow-hidden flex flex-col justify-between bg-white rounded-2xl border border-slate-200 shadow-xs hover:border-[#166534] hover:shadow-md transition-all"
+                    className="overflow-hidden flex flex-col justify-between bg-white rounded-2xl border border-slate-200 shadow-xs hover:border-[#4F46E5] hover:shadow-md transition-all"
                   >
                     <div>
                       {/* Destination Cover Image */}
@@ -150,7 +150,7 @@ export const SavedTripsModal: React.FC<SavedTripsModalProps> = ({
                           onLoadTrip(trip);
                           onClose();
                         }}
-                        className="flex-1 py-2 px-4 text-xs font-semibold text-white bg-[#166534] hover:bg-[#14532D] shadow-xs rounded-full transition-colors flex items-center justify-center gap-1.5"
+                        className="flex-1 py-2 px-4 text-xs font-semibold text-white bg-[#4F46E5] hover:bg-[#4338CA] shadow-xs rounded-full transition-colors flex items-center justify-center gap-1.5"
                       >
                         <span>{t('openTrip', 'Open trip')}</span>
                         <ArrowRight className="w-3.5 h-3.5" />

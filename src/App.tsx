@@ -813,7 +813,7 @@ export default function App() {
   const plannedDestinations = itinerary ? itinerary.days.flatMap((d) => d.items.map((it) => it.destination)) : [];
 
   return (
-    <div className="min-h-screen w-full overflow-x-hidden bg-[#F8FAFC] flex flex-col text-[#0F172A] selection:bg-[#166534]/15 selection:text-[#166534]">
+    <div className="min-h-screen w-full overflow-x-hidden bg-gradient-to-b from-slate-50 via-slate-50 to-indigo-50/40 flex flex-col text-slate-900 selection:bg-indigo-600/15 selection:text-indigo-700">
       {/* Fixed Top Horizontal Navbar */}
       <Navbar
         activeTab={activeTab}
@@ -842,9 +842,9 @@ export default function App() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.96 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed bottom-6 left-6 z-50 bg-[#166534] text-white px-4 py-2.5 rounded-full shadow-xl border border-emerald-400/20 text-xs font-medium flex items-center gap-2.5"
+            className="fixed bottom-6 left-6 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-full shadow-2xl border border-indigo-400/30 text-xs font-semibold flex items-center gap-2.5"
           >
-            <CheckCircle className="w-4 h-4 text-emerald-300 shrink-0" />
+            <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0" />
             <span>{toastMessage}</span>
           </motion.div>
         )}
@@ -900,21 +900,21 @@ export default function App() {
             ) : (
               <>
                 {/* Active Destination Top Bar */}
-                <div className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div className="bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                   <div className="flex items-center gap-3.5">
-                    <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 text-[#166534] flex items-center justify-center font-bold text-sm shrink-0">
-                      <MapPin className="w-5 h-5 text-[#166534]" />
+                    <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-50 to-violet-50 border border-indigo-200/70 text-indigo-600 flex items-center justify-center font-bold text-sm shrink-0 shadow-xs">
+                      <MapPin className="w-5 h-5 text-indigo-600" />
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-bold text-emerald-800 uppercase tracking-wider bg-emerald-100/70 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                        <span className="text-[10px] font-bold text-indigo-700 uppercase tracking-wider bg-indigo-50 border border-indigo-200/80 px-2.5 py-0.5 rounded-full">
                           Active Circuit
                         </span>
-                        <span className="text-xs text-slate-500">
+                        <span className="text-xs text-slate-500 font-medium">
                           {destinations.length} popular spots loaded
                         </span>
                       </div>
-                      <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900 flex items-center gap-2 mt-0.5">
+                      <h2 className="font-display text-xl sm:text-2xl font-extrabold text-slate-900 flex items-center gap-2 mt-0.5">
                         <span>{selectedRegion.name}</span>
                         <span className="text-xs font-normal text-slate-500">
                           · {selectedRegion.state}
@@ -933,16 +933,16 @@ export default function App() {
                         setSelectedDestination(null);
                         setActiveRoute(null);
                       }}
-                      className="flex-1 sm:flex-initial px-4 py-2 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 rounded-full border border-slate-300 shadow-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="flex-1 sm:flex-initial px-4 py-2 text-xs font-semibold text-slate-700 bg-white hover:bg-indigo-50/60 hover:text-indigo-700 hover:border-indigo-300 rounded-full border border-slate-200 shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                     >
-                      <Globe className="w-3.5 h-3.5 text-[#166534]" />
+                      <Globe className="w-3.5 h-3.5 text-indigo-600" />
                       <span>All Destinations</span>
                     </button>
                     {itemsInPlanCount > 0 && (
                       <button
                         type="button"
                         onClick={() => setActiveTab('itinerary')}
-                        className="flex-1 sm:flex-initial px-4 py-2 text-xs font-semibold text-white bg-[#166534] hover:bg-[#14532D] shadow-xs rounded-full transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                        className="flex-1 sm:flex-initial px-5 py-2 text-xs font-bold text-white bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 shadow-md shadow-indigo-500/20 rounded-full transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                       >
                         <span>View Trip Plan ({itemsInPlanCount})</span>
                         <ArrowRight className="w-3.5 h-3.5 text-white" />
@@ -1105,14 +1105,14 @@ export default function App() {
                           }
                         }}
                         placeholder="Search any destination worldwide (Goa, Paris, Tokyo, Jaipur)..."
-                        className="w-full bg-slate-50 border border-slate-300 rounded-xl pl-10 pr-3 py-2 text-xs text-slate-900 focus:bg-white focus:outline-none focus:border-[#166534] placeholder:text-slate-400"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-3 py-2 text-xs text-slate-900 focus:bg-white focus:outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/15 placeholder:text-slate-400 transition-all"
                       />
                     </div>
                     <button
                       type="button"
                       onClick={() => handleGeminiSearch()}
                       disabled={isAiSearching}
-                      className="px-4 py-2 bg-[#166534] hover:bg-[#14532D] text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 shrink-0 shadow-xs"
+                      className="px-4 py-2 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-50 shrink-0 shadow-sm shadow-indigo-500/20"
                       title="Discover authentic spots with Google Gemini AI"
                     >
                       {isAiSearching ? (
@@ -1200,9 +1200,9 @@ export default function App() {
 
                 {/* Active AI Discovery Banner */}
                 {discoveredCityLabel && !isAiSearching && (
-                  <div className="p-3 bg-emerald-50/80 border border-emerald-200/80 rounded-2xl flex items-center justify-between gap-2 text-xs text-emerald-950 shadow-2xs">
+                  <div className="p-3 bg-indigo-50/80 border border-indigo-200/80 rounded-2xl flex items-center justify-between gap-2 text-xs text-indigo-950 shadow-xs">
                     <div className="flex items-center gap-2 min-w-0">
-                      <Sparkles className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                      <Sparkles className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
                       <span className="truncate">
                         Popular places discovered for <strong className="font-bold text-slate-900">{discoveredCityLabel}</strong> ({destinations.length} spots)
                       </span>
@@ -1210,7 +1210,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={handleResetExplore}
-                      className="text-[11px] font-semibold text-emerald-800 hover:text-emerald-950 flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-100/70 hover:bg-emerald-100 border border-emerald-300 transition-colors cursor-pointer shrink-0"
+                      className="text-[11px] font-semibold text-indigo-700 hover:text-indigo-950 flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-100/70 border border-indigo-200 transition-colors cursor-pointer shrink-0 shadow-xs"
                     >
                       <RotateCcw className="w-3 h-3" />
                       <span>Reset</span>
@@ -1574,16 +1574,16 @@ export default function App() {
         </AnimatePresence>
       </main>
 
-      {/* Natural Journey Footer */}
-      <footer className="bg-white border-t border-slate-200 mt-16 py-10 text-xs text-slate-500 shadow-xs">
+      {/* Modern Journey Footer */}
+      <footer className="bg-white border-t border-slate-200/80 mt-16 py-10 text-xs text-slate-500">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-5">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-full bg-[#166534] text-white flex items-center justify-center font-bold shadow-xs">
+            <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-600 text-white flex items-center justify-center font-bold shadow-sm shadow-indigo-500/20">
               <Compass className="w-4 h-4" />
             </div>
             <div>
               <span className="font-display font-bold text-sm text-slate-900 tracking-tight">AI-TravelMate</span>
-              <span className="text-slate-500 ml-2">· Mindful Travel &amp; Intelligent Discovery</span>
+              <span className="text-slate-500 ml-2">· Intelligent Discovery &amp; Effortless Group Travel</span>
             </div>
           </div>
 

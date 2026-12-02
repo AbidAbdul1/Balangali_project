@@ -217,11 +217,62 @@ export const TripWorkflowHeader: React.FC<TripWorkflowHeaderProps> = ({
   const shortOrigin = startingLocation.name.split(',')[0].split('(')[0].trim();
 
   return (
-    <section ref={barRef} className="bg-transparent border-b border-[#E2E8F0] no-print">
-      <div className="max-w-[1240px] mx-auto px-5 sm:px-8 py-4">
-        {/* Single Clean Horizontal Planning Bar */}
-        <div className="relative bg-[#FFFFFF] border border-[#CBD5E1] rounded-2xl shadow-sm hover:border-slate-400 transition-all">
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-[1.35fr_1.35fr_0.95fr_0.7fr_0.75fr_0.9fr_auto] divide-y md:divide-y-0 md:divide-x divide-[#E2E8F0]">
+    <section ref={barRef} className="bg-transparent border-b border-slate-200/70 pb-2 no-print">
+      <div className="max-w-[1240px] mx-auto px-4 sm:px-6 py-2 space-y-3">
+        {/* Quick Travel Vibe Presets (Enhances UX with 1-click trip configurations) */}
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 text-xs">
+          <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider shrink-0 flex items-center gap-1">
+            <Sparkles className="w-3 h-3 text-indigo-500" /> Quick Vibes:
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              onUpdateDurationDays?.(2);
+              onUpdateTravelersCount?.(2);
+              onUpdateBudgetAmount?.(15000);
+            }}
+            className="px-3 py-1 rounded-full bg-white hover:bg-indigo-50/70 border border-slate-200/80 hover:border-indigo-300 text-slate-700 font-semibold shrink-0 transition-all shadow-xs text-[11px]"
+          >
+            🏖️ Weekend Getaway (2d · 2p · ₹15k)
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              onUpdateDurationDays?.(3);
+              onUpdateTravelersCount?.(2);
+              onUpdateBudgetAmount?.(25000);
+            }}
+            className="px-3 py-1 rounded-full bg-white hover:bg-indigo-50/70 border border-slate-200/80 hover:border-indigo-300 text-slate-700 font-semibold shrink-0 transition-all shadow-xs text-[11px]"
+          >
+            🏛️ Heritage Circuit (3d · 2p · ₹25k)
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              onUpdateDurationDays?.(4);
+              onUpdateTravelersCount?.(1);
+              onUpdateBudgetAmount?.(12000);
+            }}
+            className="px-3 py-1 rounded-full bg-white hover:bg-indigo-50/70 border border-slate-200/80 hover:border-indigo-300 text-slate-700 font-semibold shrink-0 transition-all shadow-xs text-[11px]"
+          >
+            🎒 Solo Explorer (4d · 1p · ₹12k)
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              onUpdateDurationDays?.(5);
+              onUpdateTravelersCount?.(4);
+              onUpdateBudgetAmount?.(50000);
+            }}
+            className="px-3 py-1 rounded-full bg-white hover:bg-indigo-50/70 border border-slate-200/80 hover:border-indigo-300 text-slate-700 font-semibold shrink-0 transition-all shadow-xs text-[11px]"
+          >
+            👨‍👩‍👧 Family Vacation (5d · 4p · ₹50k)
+          </button>
+        </div>
+
+        {/* Floating Luxury Search Capsule */}
+        <div className="relative bg-white/95 backdrop-blur-xl border border-slate-200/90 rounded-2xl sm:rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.05)] hover:shadow-[0_12px_40px_rgba(79,70,229,0.08)] transition-all">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-[1.35fr_1.35fr_0.95fr_0.7fr_0.75fr_0.9fr_auto] divide-y md:divide-y-0 md:divide-x divide-slate-100">
             {/* 1. Starting Point */}
             <div className="relative px-4 py-3">
               <button
@@ -229,28 +280,30 @@ export const TripWorkflowHeader: React.FC<TripWorkflowHeaderProps> = ({
                 onClick={() => setOpenDropdown((prev) => (prev === 'origin' ? null : 'origin'))}
                 className="w-full text-left focus:outline-none group"
               >
-                <span className="block text-[11px] font-bold uppercase tracking-wider text-[#64748B] mb-0.5">
+                <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-0.5">
                   {t('whereStarting', 'Where are you starting?')}
                 </span>
-                <span className="flex items-center justify-between gap-2 text-sm font-semibold text-[#0F172A] truncate">
-                  <span className="inline-flex items-center gap-1.5 truncate">
-                    <Navigation className="w-3.5 h-3.5 text-[#166534] shrink-0" />
+                <span className="flex items-center justify-between gap-2 text-sm font-bold text-slate-900 truncate">
+                  <span className="inline-flex items-center gap-2 truncate">
+                    <span className="w-6 h-6 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+                      <Navigation className="w-3.5 h-3.5" />
+                    </span>
                     <span className="truncate">{shortOrigin}</span>
                   </span>
-                  <ChevronDown className="w-3.5 h-3.5 text-[#64748B] shrink-0" />
+                  <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                 </span>
               </button>
 
               {openDropdown === 'origin' && (
-                <div className="absolute left-0 top-full mt-2 w-80 bg-[#FFFFFF] border border-[#CBD5E1] rounded-2xl shadow-xl p-3 z-50 space-y-2.5">
+                <div className="absolute left-0 top-full mt-2 w-80 bg-white border border-slate-200 rounded-2xl shadow-xl p-3 z-50 space-y-2.5">
                   <div className="relative">
-                    <Search className="w-3.5 h-3.5 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2" />
+                    <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
                       value={originQuery}
                       onChange={(e) => setOriginQuery(e.target.value)}
                       placeholder="Search starting city or station..."
-                      className="w-full pl-8 pr-3 py-2 text-xs bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-[#0F172A] placeholder-[#64748B] focus:outline-none focus:bg-[#FFFFFF] focus:border-[#166534]"
+                      className="w-full pl-8 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-indigo-600"
                       autoFocus
                     />
                   </div>
@@ -260,7 +313,7 @@ export const TripWorkflowHeader: React.FC<TripWorkflowHeaderProps> = ({
                       type="button"
                       onClick={handleDetectGps}
                       disabled={isDetectingGps}
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#F1F5F9] hover:bg-[#E2E8F0] border border-[#CBD5E1] text-xs font-semibold text-[#166534]"
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100/70 border border-indigo-200/60 text-xs font-semibold text-indigo-700 transition-colors"
                     >
                       <LocateFixed className={`w-3.5 h-3.5 ${isDetectingGps ? 'animate-spin' : ''}`} />
                       <span>{isDetectingGps ? 'Detecting...' : 'Current GPS'}</span>
@@ -271,16 +324,16 @@ export const TripWorkflowHeader: React.FC<TripWorkflowHeaderProps> = ({
                         setOpenDropdown(null);
                         setIsMapPickerOpen(true);
                       }}
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#F1F5F9] hover:bg-[#E2E8F0] border border-[#CBD5E1] text-xs font-semibold text-[#0F172A]"
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700 transition-colors"
                     >
-                      <MapIcon className="w-3.5 h-3.5 text-[#EA580C]" />
+                      <MapIcon className="w-3.5 h-3.5 text-rose-500" />
                       <span>Pick on map</span>
                     </button>
                   </div>
 
-                  <div className="max-h-52 overflow-y-auto divide-y divide-[#F1F5F9]">
+                  <div className="max-h-52 overflow-y-auto divide-y divide-slate-100">
                     {isSearchingOrigin && (
-                      <p className="py-2 text-xs text-[#64748B]">Searching places...</p>
+                      <p className="py-2 text-xs text-slate-500">Searching places...</p>
                     )}
                     {originSuggestions.length > 0
                       ? originSuggestions.map((loc, idx) => (
@@ -296,7 +349,7 @@ export const TripWorkflowHeader: React.FC<TripWorkflowHeaderProps> = ({
                               setOpenDropdown(null);
                               setOriginQuery('');
                             }}
-                            className="w-full text-left py-2 px-1.5 hover:bg-[#F1F5F9] rounded-lg text-xs text-[#0F172A]"
+                            className="w-full text-left py-2 px-1.5 hover:bg-indigo-50/50 rounded-lg text-xs text-slate-900 font-medium"
                           >
                             {loc.name}
                           </button>
@@ -313,10 +366,10 @@ export const TripWorkflowHeader: React.FC<TripWorkflowHeaderProps> = ({
                               });
                               setOpenDropdown(null);
                             }}
-                            className="w-full text-left py-2 px-1.5 hover:bg-[#F1F5F9] rounded-lg text-xs text-[#0F172A] flex items-center justify-between"
+                            className="w-full text-left py-2 px-1.5 hover:bg-indigo-50/50 rounded-lg text-xs text-slate-900 flex items-center justify-between"
                           >
-                            <span className="font-medium">{hub.name}</span>
-                            <span className="text-[11px] text-[#64748B]">Hub</span>
+                            <span className="font-semibold text-slate-800">{hub.name}</span>
+                            <span className="text-[10px] font-bold text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded">Hub</span>
                           </button>
                         ))}
                   </div>
@@ -331,31 +384,33 @@ export const TripWorkflowHeader: React.FC<TripWorkflowHeaderProps> = ({
                 onClick={() => setOpenDropdown((prev) => (prev === 'destination' ? null : 'destination'))}
                 className="w-full text-left focus:outline-none"
               >
-                <span className="block text-[11px] font-bold uppercase tracking-wider text-[#64748B] mb-0.5">
+                <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-0.5">
                   {t('whereGoing', 'Where do you want to go?')}
                 </span>
-                <span className="flex items-center justify-between gap-2 text-sm font-semibold text-[#0F172A] truncate">
-                  <span className="inline-flex items-center gap-1.5 truncate">
-                    <MapPin className="w-3.5 h-3.5 text-[#EA580C] shrink-0" />
+                <span className="flex items-center justify-between gap-2 text-sm font-bold text-slate-900 truncate">
+                  <span className="inline-flex items-center gap-2 truncate">
+                    <span className="w-6 h-6 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                      <MapPin className="w-3.5 h-3.5" />
+                    </span>
                     <span className="truncate">
                       {selectedRegion ? selectedRegion.name : t('discoverSomewhereWonderful', 'Choose destination')}
                     </span>
                   </span>
-                  <ChevronDown className="w-3.5 h-3.5 text-[#64748B] shrink-0" />
+                  <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                 </span>
               </button>
 
               {openDropdown === 'destination' && (
-                <div className="absolute left-0 top-full mt-2 w-80 bg-[#FFFFFF] border border-[#CBD5E1] rounded-2xl shadow-xl p-3 z-50 space-y-2.5">
+                <div className="absolute left-0 top-full mt-2 w-80 bg-white border border-slate-200 rounded-2xl shadow-xl p-3 z-50 space-y-2.5">
                   <form onSubmit={handleCustomDestinationSelect} className="flex gap-1.5">
                     <div className="relative flex-1">
-                      <Search className="w-3.5 h-3.5 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2" />
+                      <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                       <input
                         type="text"
                         value={destQuery}
                         onChange={(e) => setDestQuery(e.target.value)}
                         placeholder="Type any city or region..."
-                        className="w-full pl-8 pr-3 py-2 text-xs bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-[#0F172A] placeholder-[#64748B] focus:outline-none focus:bg-[#FFFFFF] focus:border-[#166534]"
+                        className="w-full pl-8 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-indigo-600"
                         autoFocus
                       />
                     </div>
@@ -363,14 +418,14 @@ export const TripWorkflowHeader: React.FC<TripWorkflowHeaderProps> = ({
                       <button
                         type="submit"
                         disabled={isSearchingDest}
-                        className="px-3 py-2 rounded-xl bg-[#166534] text-[#FFFFFF] text-xs font-semibold shrink-0"
+                        className="px-3 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-xs font-semibold shrink-0 shadow-xs"
                       >
                         {isSearchingDest ? '...' : 'Go'}
                       </button>
                     )}
                   </form>
 
-                  <div className="max-h-56 overflow-y-auto divide-y divide-[#F1F5F9]">
+                  <div className="max-h-56 overflow-y-auto divide-y divide-slate-100">
                     {filteredRegions.map((region) => (
                       <button
                         key={region.id}
@@ -380,10 +435,10 @@ export const TripWorkflowHeader: React.FC<TripWorkflowHeaderProps> = ({
                           setOpenDropdown(null);
                           setDestQuery('');
                         }}
-                        className="w-full text-left py-2 px-1.5 hover:bg-[#F1F5F9] rounded-lg flex items-center justify-between gap-2"
+                        className="w-full text-left py-2 px-1.5 hover:bg-indigo-50/50 rounded-lg flex items-center justify-between gap-2 transition-colors"
                       >
-                        <span className="text-xs font-semibold text-[#0F172A]">{region.name}</span>
-                        <span className="text-[11px] text-[#64748B]">{region.country || region.state}</span>
+                        <span className="text-xs font-bold text-slate-900">{region.name}</span>
+                        <span className="text-[11px] text-slate-500">{region.country || region.state}</span>
                       </button>
                     ))}
                   </div>
@@ -393,33 +448,37 @@ export const TripWorkflowHeader: React.FC<TripWorkflowHeaderProps> = ({
 
             {/* 3. Travel Date */}
             <div className="px-4 py-3">
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-[#64748B] mb-0.5" htmlFor="nj-travel-date">
+              <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-0.5" htmlFor="nj-travel-date">
                 {t('whenTravelling', 'When are you travelling?')}
               </label>
-              <div className="flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5 text-[#64748B] shrink-0" />
+              <div className="flex items-center gap-2">
+                <span className="w-6 h-6 rounded-lg bg-violet-50 text-violet-600 flex items-center justify-center shrink-0">
+                  <Calendar className="w-3.5 h-3.5" />
+                </span>
                 <input
                   id="nj-travel-date"
                   type="date"
                   value={travelDate}
                   onChange={(e) => setTravelDate(e.target.value)}
-                  className="w-full bg-transparent text-sm font-semibold text-[#0F172A] focus:outline-none"
+                  className="w-full bg-transparent text-sm font-bold text-slate-900 focus:outline-none"
                 />
               </div>
             </div>
 
             {/* 4. Duration Days */}
             <div className="px-4 py-3">
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-[#64748B] mb-0.5" htmlFor="nj-trip-days">
+              <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-0.5" htmlFor="nj-trip-days">
                 {t('howManyDays', 'How many days?')}
               </label>
-              <div className="flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5 text-[#64748B] shrink-0" />
+              <div className="flex items-center gap-2">
+                <span className="w-6 h-6 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
+                  <Clock className="w-3.5 h-3.5" />
+                </span>
                 <select
                   id="nj-trip-days"
                   value={tripDurationDays}
                   onChange={(e) => onUpdateDurationDays?.(Number(e.target.value))}
-                  className="w-full bg-transparent text-sm font-semibold text-[#0F172A] focus:outline-none cursor-pointer"
+                  className="w-full bg-transparent text-sm font-bold text-slate-900 focus:outline-none cursor-pointer"
                 >
                   {[1, 2, 3, 4, 5, 6, 7, 10, 14].map((d) => (
                     <option key={d} value={d}>
@@ -432,16 +491,18 @@ export const TripWorkflowHeader: React.FC<TripWorkflowHeaderProps> = ({
 
             {/* 5. Travellers */}
             <div className="px-4 py-3">
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-[#64748B] mb-0.5" htmlFor="nj-travellers">
+              <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-0.5" htmlFor="nj-travellers">
                 {t('howManyTravelers', 'How many travellers?')}
               </label>
-              <div className="flex items-center gap-1.5">
-                <Users className="w-3.5 h-3.5 text-[#64748B] shrink-0" />
+              <div className="flex items-center gap-2">
+                <span className="w-6 h-6 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                  <Users className="w-3.5 h-3.5" />
+                </span>
                 <select
                   id="nj-travellers"
                   value={travelersCount}
                   onChange={(e) => onUpdateTravelersCount?.(Number(e.target.value))}
-                  className="w-full bg-transparent text-sm font-semibold text-[#0F172A] focus:outline-none cursor-pointer"
+                  className="w-full bg-transparent text-sm font-bold text-slate-900 focus:outline-none cursor-pointer"
                 >
                   {[1, 2, 3, 4, 5, 6, 8, 10, 12].map((n) => (
                     <option key={n} value={n}>
@@ -454,12 +515,14 @@ export const TripWorkflowHeader: React.FC<TripWorkflowHeaderProps> = ({
 
             {/* 6. Budget */}
             <div className="px-4 py-3">
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-[#64748B] mb-0.5" htmlFor="nj-budget">
+              <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-0.5" htmlFor="nj-budget">
                 {t('whatsYourBudget', "What's your budget?")}
               </label>
-              <div className="flex items-center gap-1">
-                <Wallet className="w-3.5 h-3.5 text-[#64748B] shrink-0 mr-0.5" />
-                <span className="text-sm font-bold text-[#64748B]">{currencySymbol}</span>
+              <div className="flex items-center gap-1.5">
+                <span className="w-6 h-6 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                  <Wallet className="w-3.5 h-3.5" />
+                </span>
+                <span className="text-sm font-bold text-slate-500">{currencySymbol}</span>
                 <input
                   id="nj-budget"
                   type="number"
@@ -471,49 +534,54 @@ export const TripWorkflowHeader: React.FC<TripWorkflowHeaderProps> = ({
                     const val = e.target.value.trim();
                     onUpdateBudgetAmount?.(val ? Math.max(0, Number(val)) : undefined);
                   }}
-                  className="w-full bg-transparent text-sm font-semibold text-[#0F172A] placeholder-[#94A3B8] focus:outline-none"
+                  className="w-full bg-transparent text-sm font-bold text-slate-900 placeholder-slate-400 focus:outline-none"
                 />
               </div>
             </div>
 
-            {/* Primary CTA */}
+            {/* Primary CTA Button */}
             <div className="p-2 flex items-center justify-end">
               <button
                 type="button"
                 onClick={handlePrimaryPlanClick}
-                className="w-full xl:w-auto px-6 py-3 rounded-xl bg-[#166534] hover:bg-[#14532D] text-[#FFFFFF] text-sm font-semibold transition-all shadow-xs hover:shadow whitespace-nowrap"
+                className="w-full xl:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 via-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white text-sm font-bold shadow-md shadow-indigo-500/25 hover:shadow-lg hover:shadow-indigo-500/35 active:scale-[0.98] transition-all whitespace-nowrap flex items-center justify-center gap-2 cursor-pointer"
               >
-                {itemsInPlanCount > 0
-                  ? `${t('planMyTrip', 'Plan my trip')} (${itemsInPlanCount})`
-                  : t('planMyTrip', 'Plan my trip')}
+                <Sparkles className="w-4 h-4 text-amber-300" />
+                <span>
+                  {itemsInPlanCount > 0
+                    ? `${t('planMyTrip', 'Plan my trip')} (${itemsInPlanCount})`
+                    : t('planMyTrip', 'Plan my trip')}
+                </span>
               </button>
             </div>
           </div>
         </div>
 
         {/* Quiet Utility Footer Strip */}
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-xs text-[#475569]">
-          <div className="flex flex-wrap items-center gap-4">
+        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
+          <div className="flex flex-wrap items-center gap-3">
             {itemsInPlanCount > 0 ? (
-              <span className="text-[#0F172A]">
-                <strong className="font-bold text-[#166534]">{itemsInPlanCount}</strong>{' '}
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-slate-200 shadow-xs text-slate-700 font-medium">
+                <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                <strong className="font-bold text-indigo-600">{itemsInPlanCount}</strong>{' '}
                 {itemsInPlanCount === 1 ? 'stop' : 'stops'} {t('stopsPlanned', 'planned')}
                 {totalEstimatedCost > 0 && (
                   <>
-                    {' '}
-                    · Est. <span className="font-bold text-[#0F172A]">{currencySymbol}{totalEstimatedCost.toLocaleString()}</span>
+                    {' '}· Est. <span className="font-bold text-slate-900">{currencySymbol}{totalEstimatedCost.toLocaleString()}</span>
                   </>
                 )}
               </span>
             ) : (
-              <span>Select a destination or click Plan my trip to build an open route.</span>
+              <span className="text-slate-500 text-[11px]">
+                💡 Pick a destination or choose a quick vibe above to start your journey.
+              </span>
             )}
 
             {selectedDestinations.length > 0 && (
               <button
                 type="button"
                 onClick={() => setShowDetailsStrip((v) => !v)}
-                className="inline-flex items-center gap-1 text-[#166534] font-semibold hover:underline"
+                className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white hover:bg-slate-50 border border-slate-200 shadow-xs text-indigo-600 font-semibold transition-all cursor-pointer"
               >
                 <Compass className="w-3.5 h-3.5" />
                 <span>{showDetailsStrip ? 'Hide selected stops' : 'View selected stops'}</span>
@@ -521,13 +589,13 @@ export const TripWorkflowHeader: React.FC<TripWorkflowHeaderProps> = ({
             )}
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             {itemsInPlanCount > 0 && onSaveTrip && (
               <button
                 type="button"
                 onClick={onSaveTrip}
                 disabled={isSavingTrip}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#166534]/10 text-[#166534] font-bold hover:bg-[#166534]/20 border border-[#166534]/20 transition-colors"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-rose-50 hover:bg-rose-100/80 text-rose-600 font-bold border border-rose-200 shadow-xs transition-colors cursor-pointer"
               >
                 <Bookmark className="w-3.5 h-3.5" />
                 <span>{isSavingTrip ? 'Saving...' : t('saveTrip', 'Save trip')}</span>
@@ -537,7 +605,7 @@ export const TripWorkflowHeader: React.FC<TripWorkflowHeaderProps> = ({
               <button
                 type="button"
                 onClick={onFocusStartingPointOnMap}
-                className="text-[#475569] hover:text-[#0F172A] font-medium transition-colors"
+                className="px-3 py-1 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 hover:text-slate-900 font-semibold shadow-xs transition-colors cursor-pointer"
               >
                 {t('focusOriginOnMap', 'Focus origin on map')}
               </button>
@@ -546,9 +614,9 @@ export const TripWorkflowHeader: React.FC<TripWorkflowHeaderProps> = ({
               <button
                 type="button"
                 onClick={onAutoFillPlan}
-                className="inline-flex items-center gap-1 text-[#166534] font-semibold hover:underline"
+                className="inline-flex items-center gap-1 px-3.5 py-1 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold border border-indigo-200 shadow-xs transition-colors cursor-pointer"
               >
-                <Sparkles className="w-3.5 h-3.5" />
+                <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
                 <span>{t('autoFillRoute', 'Auto-fill route')}</span>
               </button>
             )}
@@ -556,10 +624,10 @@ export const TripWorkflowHeader: React.FC<TripWorkflowHeaderProps> = ({
               <button
                 type="button"
                 onClick={onClearItinerary}
-                className="inline-flex items-center gap-1 text-[#64748B] hover:text-[#EA580C] font-medium transition-colors"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full hover:bg-rose-50 text-slate-400 hover:text-rose-600 font-medium transition-colors cursor-pointer"
               >
-                <Trash2 className="w-3.5 h-3.5" />
-                <span>{t('resetPlan', 'Reset plan')}</span>
+                <Trash2 className="w-3 h-3" />
+                <span>{t('resetPlan', 'Reset')}</span>
               </button>
             )}
           </div>
@@ -567,19 +635,20 @@ export const TripWorkflowHeader: React.FC<TripWorkflowHeaderProps> = ({
 
         {/* Expandable Selected Stops */}
         {showDetailsStrip && selectedDestinations.length > 0 && (
-          <div className="mt-3 pt-3 border-t border-[#E2E8F0] flex flex-wrap items-center gap-2">
+          <div className="pt-2 flex flex-wrap items-center gap-2">
             {selectedDestinations.map((dest) => (
               <span
                 key={dest.id}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFFFFF] border border-[#CBD5E1] text-xs font-medium text-[#0F172A] shadow-xs"
+                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-800 shadow-xs hover:border-indigo-300 transition-all"
               >
+                <span className="w-1.5 h-1.5 rounded-full bg-indigo-500" />
                 <span>{dest.name}</span>
                 {onRemoveDestination && (
                   <button
                     type="button"
                     onClick={() => onRemoveDestination(dest)}
                     aria-label={`Remove ${dest.name}`}
-                    className="text-[#64748B] hover:text-[#EA580C]"
+                    className="text-slate-400 hover:text-rose-500 p-0.5 rounded-full hover:bg-rose-50 transition-colors"
                   >
                     <X className="w-3 h-3" />
                   </button>

@@ -367,17 +367,17 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
   const shareTextEncoded = encodeURIComponent(getShareText());
 
   return (
-    <div className="space-y-10 py-2">
-      {/* Editorial Header */}
-      <div className="pb-6 border-b border-slate-200 flex flex-col md:flex-row md:items-end justify-between gap-4">
+    <div className="space-y-8 py-2">
+      {/* Modern Header */}
+      <div className="pb-5 border-b border-slate-200 flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-800">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-indigo-600">
             Group Collaboration &amp; Fair Splits
           </p>
-          <h2 className="font-display text-3xl font-bold text-slate-900 mt-1">
+          <h2 className="font-display text-3xl font-extrabold text-slate-900 mt-1 tracking-tight">
             {t('groupAndSplit', 'Group Trip & Split')}
           </h2>
-          <p className="text-sm text-slate-600 mt-1">
+          <p className="text-sm text-slate-500 mt-1">
             Generate a Ludo-style Room Code for your companions, share it instantly to any chat app, and balance expenses with zero friction.
           </p>
         </div>
@@ -386,114 +386,112 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
           type="button"
           onClick={() => loadAll(activeTripId)}
           disabled={isLoadingAll}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-xs transition-colors shrink-0"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:border-indigo-300 hover:text-indigo-600 shadow-xs transition-all shrink-0 cursor-pointer"
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${isLoadingAll ? 'animate-spin text-[#166534]' : ''}`} />
+          <RefreshCw className={`w-3.5 h-3.5 ${isLoadingAll ? 'animate-spin text-indigo-600' : ''}`} />
           <span>Refresh data</span>
         </button>
       </div>
 
       {/* SECTION 1: LUDO-STYLE ROOM CODE & MULTI-APP SHARE BANNER */}
-      <section className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 space-y-6 shadow-sm">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="space-y-2 max-w-xl">
+      <section className="relative overflow-hidden bg-white border border-slate-200/90 rounded-3xl shadow-md shadow-indigo-500/5">
+        <div className="bg-gradient-to-br from-slate-900 via-indigo-950 to-violet-950 text-white p-6 sm:p-8 space-y-6">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="space-y-2.5 max-w-xl">
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-indigo-200 text-xs font-semibold">
+                  <KeyRound className="w-3.5 h-3.5 text-sky-400" />
+                  <span>Trip Room Code (Ludo-Style)</span>
+                </div>
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 text-xs font-semibold">
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                  <span>{t('liveConnectedRoom', 'Live Connected Room')} · {members.length} {t('travellersOnline', 'Travellers Online')}</span>
+                </div>
+              </div>
+              <h3 className="font-display text-2xl sm:text-3xl font-bold text-white">
+                Invite friends with a unique Room Code
+              </h3>
+              <p className="text-sm text-indigo-100/80 leading-relaxed">
+                No email required. Share this 6-character room code to WhatsApp, Telegram, or any chat app. Friends simply enter the code in their own app to sync instantly.
+              </p>
+            </div>
+
+            {/* Prominent 6-Character Room Code Display */}
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
+              <div className="px-6 py-3.5 rounded-2xl bg-white/10 backdrop-blur-md border-2 border-indigo-400/40 text-center shadow-lg">
+                <span className="block text-[10px] font-bold uppercase tracking-widest text-indigo-200">
+                  {t('roomCode', 'Room Code')}
+                </span>
+                <span className="font-mono text-3xl font-extrabold tracking-[0.28em] text-white drop-shadow-xs">
+                  {shareCode || '······'}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleCopyCode}
+                className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-gradient-to-r from-indigo-500 to-violet-500 hover:from-indigo-400 hover:to-violet-400 text-white text-sm font-bold shadow-lg shadow-indigo-950/40 active:scale-[0.98] transition-all cursor-pointer"
+              >
+                {copiedCode ? <Check className="w-4 h-4 text-emerald-300" /> : <Copy className="w-4 h-4" />}
+                <span>{copiedCode ? 'Copied!' : t('copyCode', 'Copy Code')}</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Multi-App Share Buttons */}
+          <div className="pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">
-                <KeyRound className="w-3.5 h-3.5" />
-                <span>Trip Room Code (Ludo-Style)</span>
-              </div>
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100/70 border border-emerald-300/60 text-emerald-900 text-xs font-semibold">
-                <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" />
-                <span>{t('liveConnectedRoom', 'Live Connected Room')} · {members.length} {t('travellersOnline', 'Travellers Online')}</span>
-              </div>
+              <span className="text-xs font-medium text-indigo-200/80 mr-1">Share code to:</span>
+
+              <button
+                type="button"
+                onClick={handleShareAllApps}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white text-indigo-950 text-xs font-bold hover:bg-indigo-50 shadow-xs transition-colors cursor-pointer"
+              >
+                <Share2 className="w-3.5 h-3.5 text-indigo-600" />
+                <span>Share to All Apps</span>
+              </button>
+
+              <a
+                href={`https://wa.me/?text=${shareTextEncoded}`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-white transition-colors"
+              >
+                <MessageCircle className="w-3.5 h-3.5 text-emerald-400" />
+                <span>WhatsApp</span>
+              </a>
+
+              <a
+                href={`https://t.me/share/url?url=${encodeURIComponent(typeof window !== 'undefined' ? window.location.href : '')}&text=${shareTextEncoded}`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-white transition-colors"
+              >
+                <Send className="w-3.5 h-3.5 text-sky-400" />
+                <span>Telegram</span>
+              </a>
+
+              <a
+                href={`sms:?body=${shareTextEncoded}`}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-white transition-colors"
+              >
+                <Smartphone className="w-3.5 h-3.5 text-indigo-200" />
+                <span>SMS</span>
+              </a>
             </div>
-            <h3 className="font-display text-2xl font-bold text-slate-900">
-              Invite friends with a unique Room Code
-            </h3>
-            <p className="text-sm text-slate-600 leading-relaxed">
-              No email required. Share this 6-character room code to WhatsApp, Telegram, or any chat app. Friends simply enter the code in their own app to join your trip instantly.
-            </p>
-          </div>
 
-          {/* Prominent 6-Character Room Code Display */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
-            <div className="px-5 py-3 rounded-2xl bg-emerald-50/80 border-2 border-emerald-300 text-center shadow-xs">
-              <span className="block text-[10px] font-bold uppercase tracking-widest text-emerald-700">
-                {t('roomCode', 'Room Code')}
-              </span>
-              <span className="font-mono text-3xl font-extrabold tracking-[0.25em] text-emerald-950">
-                {shareCode || '······'}
-              </span>
+            <div className="text-xs text-indigo-200/80">
+              Trip ID: <span className="font-mono font-semibold text-white">{activeTripId}</span>
             </div>
-
-            <button
-              type="button"
-              onClick={handleCopyCode}
-              className="inline-flex items-center justify-center gap-1.5 px-5 py-3 rounded-2xl bg-[#166534] hover:bg-[#14532D] text-white text-sm font-semibold shadow-xs transition-colors"
-            >
-              {copiedCode ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-              <span>{copiedCode ? 'Copied' : t('copyCode', 'Copy Code')}</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Multi-App Share Buttons */}
-        <div className="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-medium text-slate-500 mr-1">Share code to:</span>
-
-            {/* Native Web Share API */}
-            <button
-              type="button"
-              onClick={handleShareAllApps}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#166534] text-white text-xs font-medium hover:bg-[#14532D] shadow-xs transition-colors"
-            >
-              <Share2 className="w-3.5 h-3.5" />
-              <span>Share to All Apps</span>
-            </button>
-
-            {/* WhatsApp */}
-            <a
-              href={`https://wa.me/?text=${shareTextEncoded}`}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-slate-300 text-xs font-medium text-slate-700 hover:border-[#166534] hover:text-[#166534] shadow-xs transition-colors"
-            >
-              <MessageCircle className="w-3.5 h-3.5 text-[#166534]" />
-              <span>WhatsApp</span>
-            </a>
-
-            {/* Telegram */}
-            <a
-              href={`https://t.me/share/url?url=${encodeURIComponent(typeof window !== 'undefined' ? window.location.href : '')}&text=${shareTextEncoded}`}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-slate-300 text-xs font-medium text-slate-700 hover:border-[#166534] hover:text-[#166534] shadow-xs transition-colors"
-            >
-              <Send className="w-3.5 h-3.5 text-[#166534]" />
-              <span>Telegram</span>
-            </a>
-
-            {/* SMS */}
-            <a
-              href={`sms:?body=${shareTextEncoded}`}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-slate-300 text-xs font-medium text-slate-700 hover:border-[#166534] hover:text-[#166534] shadow-xs transition-colors"
-            >
-              <Smartphone className="w-3.5 h-3.5 text-slate-500" />
-              <span>SMS</span>
-            </a>
-          </div>
-
-          <div className="text-xs text-slate-500">
-            Active Trip ID: <span className="font-mono font-semibold text-slate-800">{activeTripId}</span>
           </div>
         </div>
 
         {/* Join Group via Room Code Form */}
-        <div className="pt-4 border-t border-slate-200 bg-slate-50 -mx-6 -mb-6 sm:-mx-8 sm:-mb-8 p-5 sm:p-6 rounded-b-3xl">
+        <div className="bg-slate-50/90 p-5 sm:p-6 border-t border-slate-200">
           <form onSubmit={handleJoinByCode} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-            <span className="text-xs font-semibold text-slate-800 shrink-0">
-              {t('roomCode', 'Room Code')}?
+            <span className="text-xs font-bold text-slate-800 shrink-0">
+              Have a {t('roomCode', 'Room Code')}?
             </span>
             <input
               type="text"
@@ -501,21 +499,21 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
               maxLength={8}
               value={joinCodeInput}
               onChange={(e) => setJoinCodeInput(e.target.value.toUpperCase())}
-              className="px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-xs font-mono font-bold tracking-wider text-slate-900 placeholder-slate-400 uppercase focus:outline-none focus:border-[#166534] focus:ring-1 focus:ring-[#166534]"
+              className="px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-xs font-mono font-bold tracking-widest text-slate-900 placeholder-slate-400 uppercase focus:outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/20"
             />
             <input
               type="text"
               placeholder="Your name (optional)"
               value={joinNameInput}
               onChange={(e) => setJoinNameInput(e.target.value)}
-              className="px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#166534] focus:ring-1 focus:ring-[#166534]"
+              className="px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/20 flex-1 max-w-xs"
             />
             <button
               type="submit"
               disabled={isJoining || !joinCodeInput.trim()}
-              className="px-5 py-2 rounded-xl bg-[#166534] hover:bg-[#14532D] text-white text-xs font-semibold shadow-xs transition-colors disabled:opacity-40"
+              className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white text-xs font-bold shadow-md shadow-indigo-500/20 transition-all disabled:opacity-40 cursor-pointer"
             >
-              {isJoining ? '...' : t('joinGroup', 'Join Group')}
+              {isJoining ? 'Joining...' : t('joinGroup', 'Join Group')}
             </button>
           </form>
         </div>
@@ -523,43 +521,43 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
 
       {/* SECTION 2: BUDGET KPIs */}
       <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-1 shadow-xs">
-          <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Estimated Budget</span>
-          <div className="font-display text-2xl font-bold text-slate-900">₹{estimatedBudget.toLocaleString()}</div>
+        <div className="bg-white border border-slate-200/90 rounded-2xl p-5 space-y-1.5 shadow-xs hover:shadow-md hover:border-indigo-200 transition-all">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Estimated Budget</span>
+          <div className="font-display text-2xl font-extrabold text-slate-900">₹{estimatedBudget.toLocaleString()}</div>
           <p className="text-xs text-slate-500">₹{Math.round(estimatedBudget / durationDays).toLocaleString()}/day · ₹{Math.round(estimatedBudget / Math.max(1, travelersCount)).toLocaleString()}/traveller</p>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-1 shadow-xs">
-          <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Actual Recorded Spend</span>
-          <div className="font-display text-2xl font-bold text-emerald-800">₹{totalSpent.toLocaleString()}</div>
+        <div className="bg-white border border-slate-200/90 rounded-2xl p-5 space-y-1.5 shadow-xs hover:shadow-md hover:border-indigo-200 transition-all">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Actual Recorded Spend</span>
+          <div className="font-display text-2xl font-extrabold text-indigo-600">₹{totalSpent.toLocaleString()}</div>
           <p className="text-xs text-slate-500">{expenses.length} recorded expense(s)</p>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-1 shadow-xs">
+        <div className="bg-white border border-slate-200/90 rounded-2xl p-5 space-y-1.5 shadow-xs hover:shadow-md hover:border-indigo-200 transition-all">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Remaining Balance</span>
-            {isOverBudget ? <AlertTriangle className="w-3.5 h-3.5 text-orange-600" /> : <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" />}
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Remaining Balance</span>
+            {isOverBudget ? <AlertTriangle className="w-4 h-4 text-rose-500" /> : <CheckCircle2 className="w-4 h-4 text-emerald-500" />}
           </div>
-          <div className={`font-display text-2xl font-bold ${isOverBudget ? 'text-orange-600' : 'text-slate-900'}`}>
+          <div className={`font-display text-2xl font-extrabold ${isOverBudget ? 'text-rose-600' : 'text-emerald-600'}`}>
             ₹{remainingBudget.toLocaleString()}
           </div>
           <p className="text-xs text-slate-500">{isOverBudget ? 'Exceeding planned target' : 'Within budget target'}</p>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-1 shadow-xs">
+        <div className="bg-white border border-slate-200/90 rounded-2xl p-5 space-y-1.5 shadow-xs hover:shadow-md hover:border-indigo-200 transition-all">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Currency Convert</span>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Currency Convert</span>
             <select
               value={targetCurrency}
               onChange={(e) => setTargetCurrency(e.target.value)}
-              className="text-xs bg-slate-50 border border-slate-300 rounded-lg px-2 py-0.5 text-slate-900 font-semibold focus:outline-none focus:border-[#166534]"
+              className="text-xs bg-indigo-50 border border-indigo-200 rounded-lg px-2 py-0.5 text-indigo-700 font-bold focus:outline-none focus:border-indigo-600"
             >
               {['USD', 'EUR', 'GBP', 'JPY', 'AED', 'SGD', 'THB'].map((c) => (
                 <option key={c} value={c}>{c}</option>
               ))}
             </select>
           </div>
-          <div className="font-display text-2xl font-bold text-slate-900">
+          <div className="font-display text-2xl font-extrabold text-slate-900">
             {rate > 0 ? `${(estimatedBudget * rate).toFixed(2)} ${targetCurrency}` : '—'}
           </div>
           <p className="text-[11px] text-slate-500">{ratesData?.conversionDate || 'Live rates'}</p>
@@ -567,10 +565,10 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
       </section>
 
       {/* SECTION 3: AI TRIP COST OPTIMIZER */}
-      <section className="bg-white border border-slate-200 rounded-3xl p-6 space-y-4 shadow-sm">
+      <section className="bg-white border border-slate-200/90 rounded-3xl p-6 space-y-4 shadow-xs">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800">
+            <div className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-600">
               <Sparkles className="w-3.5 h-3.5 text-amber-500" />
               <span>AI Trip Cost Optimizer</span>
             </div>
@@ -592,10 +590,10 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
                 key={opt.id}
                 type="button"
                 onClick={() => setOptPriority(opt.id)}
-                className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                   optPriority === opt.id
-                    ? 'bg-[#166534] text-white shadow-xs'
-                    : 'bg-slate-100 border border-slate-200 text-slate-700 hover:bg-slate-200'
+                    ? 'bg-indigo-600 text-white shadow-xs'
+                    : 'bg-slate-100 border border-slate-200 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700'
                 }`}
               >
                 {opt.label}
@@ -606,7 +604,7 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
               type="button"
               onClick={handleRunOptimizer}
               disabled={isOptimizing}
-              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#166534] text-white text-xs font-semibold hover:bg-[#14532D] shadow-xs transition-colors"
+              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white text-xs font-bold shadow-sm transition-all cursor-pointer"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isOptimizing ? 'animate-spin' : ''}`} />
               <span>Optimize</span>
@@ -631,7 +629,7 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
                   <span className="text-slate-500 font-medium">{c.category}</span>
                   <div className="flex items-center gap-2 font-bold text-slate-900">
                     <span className="line-through text-slate-400 font-normal">₹{c.originalINR}</span>
-                    <ArrowRight className="w-3 h-3 text-[#166534]" />
+                    <ArrowRight className="w-3 h-3 text-[#4F46E5]" />
                     <span>₹{c.optimizedINR}</span>
                   </div>
                 </div>
@@ -648,7 +646,7 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
         <div className="lg:col-span-7 space-y-6">
           <div className="space-y-4">
             <h3 className="font-display text-xl font-bold text-slate-900 flex items-center gap-2">
-              <Wallet className="w-5 h-5 text-[#166534]" />
+              <Wallet className="w-5 h-5 text-[#4F46E5]" />
               <span>Record &amp; Split Expense</span>
             </h3>
 
@@ -658,13 +656,13 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
                 placeholder="Title (e.g. Dinner, Train tickets, Hotel)"
                 value={expTitle}
                 onChange={(e) => setExpTitle(e.target.value)}
-                className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#166534] focus:ring-1 focus:ring-[#166534]"
+                className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#4F46E5] focus:ring-1 focus:ring-[#4F46E5]"
               />
 
               <select
                 value={expCategory}
                 onChange={(e) => setExpCategory(e.target.value as ExpenseCategory)}
-                className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 focus:bg-white focus:outline-none focus:border-[#166534] focus:ring-1 focus:ring-[#166534]"
+                className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 focus:bg-white focus:outline-none focus:border-[#4F46E5] focus:ring-1 focus:ring-[#4F46E5]"
               >
                 {EXPENSE_CATEGORIES.map((c) => (
                   <option key={c} value={c}>{c}</option>
@@ -678,7 +676,7 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
                 placeholder="Amount (INR)"
                 value={expAmount}
                 onChange={(e) => setExpAmount(e.target.value)}
-                className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#166534] focus:ring-1 focus:ring-[#166534]"
+                className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#4F46E5] focus:ring-1 focus:ring-[#4F46E5]"
               />
 
               <input
@@ -686,13 +684,13 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
                 placeholder="Paid by (e.g. You, Aarav)"
                 value={expPaidBy}
                 onChange={(e) => setExpPaidBy(e.target.value)}
-                className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#166534] focus:ring-1 focus:ring-[#166534]"
+                className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#4F46E5] focus:ring-1 focus:ring-[#4F46E5]"
               />
 
               <select
                 value={expSplitType}
                 onChange={(e) => setExpSplitType(e.target.value as any)}
-                className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 focus:bg-white focus:outline-none focus:border-[#166534] focus:ring-1 focus:ring-[#166534]"
+                className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 focus:bg-white focus:outline-none focus:border-[#4F46E5] focus:ring-1 focus:ring-[#4F46E5]"
               >
                 <option value="equal">Split Equally</option>
                 <option value="custom">Split Custom Amounts (₹)</option>
@@ -704,7 +702,7 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
                 placeholder="Companions (comma-separated names)"
                 value={expParticipantsText}
                 onChange={(e) => setExpParticipantsText(e.target.value)}
-                className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#166534] focus:ring-1 focus:ring-[#166534]"
+                className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#4F46E5] focus:ring-1 focus:ring-[#4F46E5]"
               />
 
               {expSplitType !== 'equal' && parsedParticipants.length > 0 && (
@@ -717,7 +715,7 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
                         step="0.01"
                         value={expCustomValues[p] || ''}
                         onChange={(e) => setExpCustomValues((prev) => ({ ...prev, [p]: e.target.value }))}
-                        className="px-2 py-1 rounded-lg bg-slate-50 border border-slate-300 text-xs text-slate-900 font-semibold focus:bg-white focus:outline-none focus:border-[#166534]"
+                        className="px-2 py-1 rounded-lg bg-slate-50 border border-slate-300 text-xs text-slate-900 font-semibold focus:bg-white focus:outline-none focus:border-[#4F46E5]"
                       />
                     </label>
                   ))}
@@ -726,7 +724,7 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
 
               <button
                 type="submit"
-                className="sm:col-span-2 py-2.5 rounded-full bg-[#166534] hover:bg-[#14532D] text-white text-xs font-semibold shadow-xs inline-flex items-center justify-center gap-1.5 transition-colors"
+                className="sm:col-span-2 py-2.5 rounded-full bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-semibold shadow-xs inline-flex items-center justify-center gap-1.5 transition-colors"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Add &amp; Split Expense</span>
@@ -785,7 +783,7 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
           {/* Companions & Permissions */}
           <div className="space-y-4">
             <h3 className="font-display text-xl font-bold text-slate-900 flex items-center gap-2">
-              <Users className="w-5 h-5 text-[#166534]" />
+              <Users className="w-5 h-5 text-[#4F46E5]" />
               <span>Trip Companions</span>
             </h3>
 
@@ -797,14 +795,14 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
                   placeholder="Companion name"
                   value={memberName}
                   onChange={(e) => setMemberName(e.target.value)}
-                  className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#166534]"
+                  className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#4F46E5]"
                 />
                 <input
                   type="email"
                   placeholder="Email (optional)"
                   value={memberEmail}
                   onChange={(e) => setMemberEmail(e.target.value)}
-                  className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#166534]"
+                  className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#4F46E5]"
                 />
               </div>
 
@@ -812,7 +810,7 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
                 <select
                   value={memberRole}
                   onChange={(e) => setMemberRole(e.target.value as any)}
-                  className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 font-medium focus:bg-white focus:outline-none focus:border-[#166534]"
+                  className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 font-medium focus:bg-white focus:outline-none focus:border-[#4F46E5]"
                 >
                   <option value="editor">Editor (Can log expenses)</option>
                   <option value="viewer">Viewer (Read-only)</option>
@@ -821,7 +819,7 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
 
                 <button
                   type="submit"
-                  className="flex-1 py-2 rounded-full bg-[#166534] hover:bg-[#14532D] text-white text-xs font-semibold shadow-xs transition-colors"
+                  className="flex-1 py-2 rounded-full bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-semibold shadow-xs transition-colors"
                 >
                   Add Companion
                 </button>
@@ -836,7 +834,7 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
                   return (
                     <div key={m.id} className="py-2.5 flex items-center justify-between text-xs">
                       <div className="flex items-center gap-2">
-                        <span className={`w-2 h-2 rounded-full ${isHost ? 'bg-[#166534]' : 'bg-emerald-500 animate-pulse'}`} />
+                        <span className={`w-2 h-2 rounded-full ${isHost ? 'bg-[#4F46E5]' : 'bg-emerald-500 animate-pulse'}`} />
                         <div>
                           <span className="font-semibold text-slate-900">{m.name}</span>
                           {m.email && !m.email.endsWith('@room.local') && (
@@ -845,7 +843,7 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
                         </div>
                       </div>
                       <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
-                        isHost ? 'bg-[#166534] text-white' : 'bg-slate-100 border border-slate-200 text-slate-700'
+                        isHost ? 'bg-[#4F46E5] text-white' : 'bg-slate-100 border border-slate-200 text-slate-700'
                       }`}>
                         {isHost ? 'Host' : m.role}
                       </span>
@@ -859,7 +857,7 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
           {/* Balances & Settlement */}
           <div className="space-y-4">
             <h3 className="font-display text-xl font-bold text-slate-900 flex items-center gap-2">
-              <ShieldCheck className="w-5 h-5 text-[#166534]" />
+              <ShieldCheck className="w-5 h-5 text-[#4F46E5]" />
               <span>Outstanding Balances</span>
             </h3>
 
@@ -878,7 +876,7 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
                     <button
                       type="button"
                       onClick={() => handleSettleDebt(d)}
-                      className="px-3 py-1 rounded-full bg-[#166534] hover:bg-[#14532D] text-white font-semibold text-xs shadow-xs transition-colors"
+                      className="px-3 py-1 rounded-full bg-[#4F46E5] hover:bg-[#4338CA] text-white font-semibold text-xs shadow-xs transition-colors"
                     >
                       Settle
                     </button>

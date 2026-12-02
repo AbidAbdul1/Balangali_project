@@ -1,16 +1,24 @@
 @import "tailwindcss";
 
 :root {
+  --primary: #4F46E5;
+  --primary-hover: #4338CA;
+  --primary-light: #EEF2FF;
+  --secondary: #7C3AED;
+  --accent-rose: #F43F5E;
+  --accent-sky: #0EA5E9;
+  --accent-emerald: #10B981;
+  --accent-amber: #F59E0B;
   --nj-ivory: #F8FAFC;
   --nj-ivory-soft: #FFFFFF;
-  --nj-forest: #166534;
-  --nj-forest-hover: #14532D;
-  --nj-sage: #0D9488;
-  --nj-sage-tint: rgba(13, 148, 136, 0.08);
-  --nj-terracotta: #EA580C;
-  --nj-terracotta-tint: rgba(234, 88, 12, 0.08);
+  --nj-forest: #4F46E5;
+  --nj-forest-hover: #4338CA;
+  --nj-sage: #0EA5E9;
+  --nj-sage-tint: rgba(14, 165, 233, 0.08);
+  --nj-terracotta: #F43F5E;
+  --nj-terracotta-tint: rgba(244, 63, 94, 0.08);
   --nj-charcoal: #0F172A;
-  --nj-muted: #475569;
+  --nj-muted: #64748B;
   --nj-white: #FFFFFF;
   --nj-divider: #E2E8F0;
   --nj-divider-strong: #CBD5E1;
@@ -111,6 +119,10 @@
   color: var(--nj-forest);
 }
 
+.bg-brand-gradient {
+  background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
+}
+
 /* Subtle custom scrollbars */
 ::-webkit-scrollbar {
   width: 7px;
@@ -122,12 +134,12 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #D5CFC2;
+  background: #CBD5E1;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #B9B2A3;
+  background: #94A3B8;
 }
 
 .no-scrollbar::-webkit-scrollbar {

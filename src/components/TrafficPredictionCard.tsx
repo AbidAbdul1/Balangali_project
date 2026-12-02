@@ -18,7 +18,7 @@ export const TrafficPredictionCard: React.FC<TrafficPredictionCardProps> = ({
   if (isLoading) {
     return (
       <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex items-center gap-2 text-xs text-slate-500">
-        <Activity className="w-4 h-4 animate-spin text-[#166534]" />
+        <Activity className="w-4 h-4 animate-spin text-[#4F46E5]" />
         <span>Estimating corridor travel conditions...</span>
       </div>
     );
@@ -48,7 +48,7 @@ export const TrafficPredictionCard: React.FC<TrafficPredictionCardProps> = ({
                 type="time"
                 value={prediction.departureTime}
                 onChange={(e) => onDepartureTimeChange(e.target.value)}
-                className="bg-slate-50 text-slate-900 font-semibold px-2 py-0.5 rounded-lg border border-slate-300 focus:outline-none focus:border-[#166534]"
+                className="bg-slate-50 text-slate-900 font-semibold px-2 py-0.5 rounded-lg border border-slate-300 focus:outline-none focus:border-[#4F46E5]"
               />
             </label>
           )}

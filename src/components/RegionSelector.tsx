@@ -118,7 +118,7 @@ export const RegionSelector: React.FC<RegionSelectorProps> = ({
             className={`px-3 py-1.5 text-xs font-semibold rounded-lg border transition-all flex items-center gap-1.5 whitespace-nowrap shadow-xs ${
               isLocatingUser
                 ? 'bg-emerald-100 border-emerald-300 text-emerald-800'
-                : 'bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-600 hover:border-emerald-700'
+                : 'bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-600 hover:border-indigo-400'
             }`}
             title="Detect GPS coordinates from your device and start journey from here"
           >

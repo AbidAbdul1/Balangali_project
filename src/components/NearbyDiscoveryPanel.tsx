@@ -107,7 +107,7 @@ export const NearbyDiscoveryPanel: React.FC<NearbyDiscoveryPanelProps> = ({
           type="button"
           onClick={fetchNearby}
           disabled={isLoading}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#166534] hover:bg-[#14532D] text-white text-xs font-semibold shadow-xs transition-colors shrink-0"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-semibold shadow-xs transition-colors shrink-0"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
           <span>Refresh Nearby</span>
@@ -125,13 +125,13 @@ export const NearbyDiscoveryPanel: React.FC<NearbyDiscoveryPanelProps> = ({
               onClick={() => setSelectedType(preset.id)}
               className={`relative pb-3 text-sm whitespace-nowrap transition-colors ${
                 active
-                  ? 'text-[#166534] font-bold'
+                  ? 'text-[#4F46E5] font-bold'
                   : 'text-slate-600 hover:text-slate-900 font-medium'
               }`}
             >
               {preset.label}
               {active && (
-                <span className="absolute left-0 right-0 bottom-0 h-[2.5px] bg-[#166534] rounded-full" />
+                <span className="absolute left-0 right-0 bottom-0 h-[2.5px] bg-[#4F46E5] rounded-full" />
               )}
             </button>
           );
@@ -151,7 +151,7 @@ export const NearbyDiscoveryPanel: React.FC<NearbyDiscoveryPanelProps> = ({
             <select
               value={radiusMeters}
               onChange={(e) => setRadiusMeters(Number(e.target.value))}
-              className="bg-white border border-slate-300 rounded-lg px-2 py-1 text-xs text-slate-900 font-medium focus:outline-none focus:border-[#166534]"
+              className="bg-white border border-slate-300 rounded-lg px-2 py-1 text-xs text-slate-900 font-medium focus:outline-none focus:border-[#4F46E5]"
             >
               <option value={1500}>1.5 km</option>
               <option value={3000}>3 km</option>
@@ -166,7 +166,7 @@ export const NearbyDiscoveryPanel: React.FC<NearbyDiscoveryPanelProps> = ({
             <select
               value={minRating}
               onChange={(e) => setMinRating(Number(e.target.value))}
-              className="bg-white border border-slate-300 rounded-lg px-2 py-1 text-xs text-slate-900 font-medium focus:outline-none focus:border-[#166534]"
+              className="bg-white border border-slate-300 rounded-lg px-2 py-1 text-xs text-slate-900 font-medium focus:outline-none focus:border-[#4F46E5]"
             >
               <option value={0}>Any</option>
               <option value={3.5}>3.5★+</option>
@@ -180,7 +180,7 @@ export const NearbyDiscoveryPanel: React.FC<NearbyDiscoveryPanelProps> = ({
               type="checkbox"
               checked={openNowOnly}
               onChange={(e) => setOpenNowOnly(e.target.checked)}
-              className="rounded accent-[#166534]"
+              className="rounded accent-[#4F46E5]"
             />
             <span>Open Now</span>
           </label>
@@ -194,7 +194,7 @@ export const NearbyDiscoveryPanel: React.FC<NearbyDiscoveryPanelProps> = ({
       {/* Results */}
       {isLoading ? (
         <div className="py-16 text-center space-y-3">
-          <RefreshCw className="w-6 h-6 text-[#166534] animate-spin mx-auto" />
+          <RefreshCw className="w-6 h-6 text-[#4F46E5] animate-spin mx-auto" />
           <p className="text-sm text-slate-500">Searching nearby places...</p>
         </div>
       ) : errorMsg ? (
@@ -208,7 +208,7 @@ export const NearbyDiscoveryPanel: React.FC<NearbyDiscoveryPanelProps> = ({
           {places.map((place) => {
             const inPlan = itineraryDestinationIds.includes(place.id);
             return (
-              <article key={place.id} className="group bg-white rounded-2xl p-4 border border-slate-200 shadow-xs hover:border-emerald-400 hover:shadow-md transition-all space-y-3">
+              <article key={place.id} className="group bg-white rounded-2xl p-4 border border-slate-200 shadow-xs hover:border-indigo-400 hover:shadow-md transition-all space-y-3">
                 <div className="relative overflow-hidden rounded-xl aspect-[16/10] bg-slate-100">
                   {place.imageUrl ? (
                     <img
@@ -235,7 +235,7 @@ export const NearbyDiscoveryPanel: React.FC<NearbyDiscoveryPanelProps> = ({
                 </div>
 
                 <div className="space-y-1.5">
-                  <h3 className="font-display font-bold text-slate-900 text-base group-hover:text-[#166534] transition-colors line-clamp-1">
+                  <h3 className="font-display font-bold text-slate-900 text-base group-hover:text-[#4F46E5] transition-colors line-clamp-1">
                     {place.name}
                   </h3>
 
@@ -259,7 +259,7 @@ export const NearbyDiscoveryPanel: React.FC<NearbyDiscoveryPanelProps> = ({
                       className={`inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full text-xs font-semibold shadow-xs transition-colors ${
                         inPlan
                           ? 'bg-emerald-50 text-emerald-800 border border-emerald-300'
-                          : 'bg-[#166534] hover:bg-[#14532D] text-white'
+                          : 'bg-[#4F46E5] hover:bg-[#4338CA] text-white'
                       }`}
                     >
                       {inPlan ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
@@ -269,7 +269,7 @@ export const NearbyDiscoveryPanel: React.FC<NearbyDiscoveryPanelProps> = ({
                     <button
                       type="button"
                       onClick={() => onFocusOnMap(place)}
-                      className="text-xs font-semibold text-slate-700 hover:text-[#166534] transition-colors"
+                      className="text-xs font-semibold text-slate-700 hover:text-[#4F46E5] transition-colors"
                     >
                       Focus map
                     </button>
@@ -291,7 +291,7 @@ export const NearbyDiscoveryPanel: React.FC<NearbyDiscoveryPanelProps> = ({
                         href={`https://www.booking.com/searchresults.html?ss=${encodeURIComponent(place.name)}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-0.5 text-xs text-[#166534] font-bold hover:underline"
+                        className="inline-flex items-center gap-0.5 text-xs text-[#4F46E5] font-bold hover:underline"
                       >
                         <span>Check rates</span>
                         <ExternalLink className="w-3 h-3" />

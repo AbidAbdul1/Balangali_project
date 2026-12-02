@@ -115,7 +115,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-[#FFFFFF]/95 backdrop-blur-md border-b border-[#E2E8F0] shadow-[0_1px_4px_rgba(0,0,0,0.04)] no-print">
+    <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-xl border-b border-slate-200/80 shadow-xs no-print">
       <div className="max-w-[1240px] mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
         {/* Brand Wordmark */}
         <button
@@ -123,16 +123,16 @@ export const Navbar: React.FC<NavbarProps> = ({
           onClick={() => navigate('explore')}
           className="flex items-center gap-2.5 text-left group focus:outline-none"
         >
-          <span className="w-8 h-8 rounded-full bg-[#166534] text-[#FFFFFF] flex items-center justify-center transition-transform duration-200 group-hover:scale-105 shadow-xs">
+          <span className="w-8 h-8 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-600 text-white flex items-center justify-center transition-transform duration-200 group-hover:scale-105 shadow-md shadow-indigo-500/25">
             <Compass className="w-4 h-4" />
           </span>
-          <span className="font-display text-[17px] font-bold tracking-tight text-[#0F172A]">
+          <span className="font-display text-[17px] font-bold tracking-tight text-slate-900 group-hover:text-indigo-600 transition-colors">
             AI-TravelMate
           </span>
         </button>
 
         {/* Center Editorial Links */}
-        <nav aria-label="Primary" className="hidden lg:flex items-center gap-7">
+        <nav aria-label="Primary" className="hidden lg:flex items-center gap-1.5">
           {CENTER_LINKS.map((item) => {
             const isActive = activeTab === item.id;
             return (
@@ -140,16 +140,13 @@ export const Navbar: React.FC<NavbarProps> = ({
                 key={item.id}
                 type="button"
                 onClick={() => navigate(item.id)}
-                className={`relative py-5 text-sm transition-colors ${
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
                   isActive
-                    ? 'text-[#166534] font-bold'
-                    : 'text-[#475569] font-medium hover:text-[#0F172A]'
+                    ? 'bg-indigo-50 text-indigo-700 border border-indigo-200/60 shadow-xs'
+                    : 'text-slate-600 hover:text-indigo-600 hover:bg-slate-100/70'
                 }`}
               >
                 {getTabLabel(item.id)}
-                {isActive && (
-                  <span className="absolute left-0 right-0 bottom-0 h-[2.5px] bg-[#166534] rounded-full" />
-                )}
               </button>
             );
           })}
@@ -160,12 +157,12 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             type="button"
             onClick={() => (onOpenSavedTrips ? onOpenSavedTrips() : navigate('itinerary'))}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm font-medium text-[#1E293B] bg-[#F1F5F9] hover:bg-[#E2E8F0] border border-[#CBD5E1] transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/80 hover:border-indigo-300 shadow-xs transition-all"
           >
-            <Bookmark className="w-4 h-4 text-[#166534]" />
+            <Bookmark className="w-3.5 h-3.5 text-indigo-600" />
             <span>{t('savedTrips', 'Saved Trips')}</span>
             {savedTripsCount > 0 && (
-              <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#EA580C] text-[#FFFFFF] leading-none">
+              <span className="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-gradient-to-r from-rose-500 to-pink-500 text-white leading-none shadow-xs">
                 {savedTripsCount}
               </span>
             )}
@@ -174,13 +171,13 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             type="button"
             onClick={() => navigate('budget')}
-            className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-medium transition-colors ${
+            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all shadow-xs ${
               activeTab === 'budget'
-                ? 'bg-[#166534] text-[#FFFFFF] shadow-xs'
-                : 'border border-[#CBD5E1] bg-[#FFFFFF] text-[#0F172A] hover:border-[#166534] hover:bg-[#F8FAFC]'
+                ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-500/20'
+                : 'border border-slate-200/80 bg-white text-slate-700 hover:border-indigo-300 hover:text-indigo-600 hover:bg-indigo-50/30'
             }`}
           >
-            <Users className="w-4 h-4 text-[#166534]" />
+            <Users className={`w-3.5 h-3.5 ${activeTab === 'budget' ? 'text-white' : 'text-indigo-600'}`} />
             <span>{t('groupAndSplit', 'Group & Split')}</span>
           </button>
 
@@ -190,28 +187,28 @@ export const Navbar: React.FC<NavbarProps> = ({
               type="button"
               onClick={() => setMoreOpen((prev) => !prev)}
               aria-expanded={moreOpen}
-              className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
+              className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold transition-all shadow-xs ${
                 activeTab === 'vault'
-                  ? 'bg-[#166534]/10 text-[#166534] border border-[#166534]/30'
-                  : 'bg-[#F1F5F9] border border-[#CBD5E1] text-[#334155] hover:text-[#0F172A] hover:bg-[#E2E8F0]'
+                  ? 'bg-indigo-50 text-indigo-700 border border-indigo-200'
+                  : 'bg-white border border-slate-200/80 text-slate-700 hover:text-indigo-600 hover:border-indigo-200 hover:bg-slate-50'
               }`}
             >
-              <MoreHorizontal className="w-4 h-4" />
+              <MoreHorizontal className="w-3.5 h-3.5" />
               <span>{t('more', 'More')}</span>
-              <ChevronDown className={`w-3.5 h-3.5 transition-transform ${moreOpen ? 'rotate-180' : ''}`} />
+              <ChevronDown className={`w-3 h-3 transition-transform ${moreOpen ? 'rotate-180' : ''}`} />
             </button>
 
             {moreOpen && (
-              <div className="absolute right-0 mt-2 w-72 bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl shadow-xl py-2 z-50">
+              <div className="absolute right-0 mt-2 w-72 bg-white/95 backdrop-blur-xl border border-slate-200 rounded-2xl shadow-xl py-2 z-50">
                 <button
                   type="button"
                   onClick={() => navigate('vault')}
-                  className="w-full px-4 py-2.5 text-left text-sm text-[#0F172A] hover:bg-[#F8FAFC] flex items-center gap-3 transition-colors"
+                  className="w-full px-4 py-2.5 text-left text-sm text-slate-800 hover:bg-indigo-50/50 flex items-center gap-3 transition-colors"
                 >
-                  <ShieldCheck className="w-4 h-4 text-[#166534]" />
+                  <ShieldCheck className="w-4 h-4 text-indigo-600" />
                   <div>
-                    <div className="font-semibold text-xs text-[#0F172A]">{t('travelVault', 'Travel Vault')}</div>
-                    <div className="text-[11px] text-[#475569]">Documents & reminders</div>
+                    <div className="font-semibold text-xs text-slate-900">{t('travelVault', 'Travel Vault')}</div>
+                    <div className="text-[11px] text-slate-500">Documents & reminders</div>
                   </div>
                 </button>
 
@@ -222,12 +219,12 @@ export const Navbar: React.FC<NavbarProps> = ({
                       setMoreOpen(false);
                       onOpenPacking();
                     }}
-                    className="w-full px-4 py-2.5 text-left text-sm text-[#0F172A] hover:bg-[#F8FAFC] flex items-center gap-3 transition-colors"
+                    className="w-full px-4 py-2.5 text-left text-sm text-slate-800 hover:bg-indigo-50/50 flex items-center gap-3 transition-colors"
                   >
-                    <Briefcase className="w-4 h-4 text-[#166534]" />
+                    <Briefcase className="w-4 h-4 text-indigo-600" />
                     <div>
-                      <div className="font-semibold text-xs text-[#0F172A]">{t('packingList', 'Packing Checklist')}</div>
-                      <div className="text-[11px] text-[#475569]">Weather-aware essentials</div>
+                      <div className="font-semibold text-xs text-slate-900">{t('packingList', 'Packing Checklist')}</div>
+                      <div className="text-[11px] text-slate-500">Weather-aware essentials</div>
                     </div>
                   </button>
                 )}
@@ -239,27 +236,27 @@ export const Navbar: React.FC<NavbarProps> = ({
                       setMoreOpen(false);
                       onExportPdf();
                     }}
-                    className="w-full px-4 py-2.5 text-left text-sm text-[#0F172A] hover:bg-[#F8FAFC] flex items-center gap-3 transition-colors"
+                    className="w-full px-4 py-2.5 text-left text-sm text-slate-800 hover:bg-indigo-50/50 flex items-center gap-3 transition-colors"
                   >
-                    <FileDown className="w-4 h-4 text-[#EA580C]" />
+                    <FileDown className="w-4 h-4 text-indigo-600" />
                     <div>
-                      <div className="font-semibold text-xs text-[#0F172A]">{t('exportPdf', 'Export Trip PDF')}</div>
-                      <div className="text-[11px] text-[#475569]">Printable offline itinerary</div>
+                      <div className="font-semibold text-xs text-slate-900">{t('exportPdf', 'Export Trip PDF')}</div>
+                      <div className="text-[11px] text-slate-500">Printable offline itinerary</div>
                     </div>
                   </button>
                 )}
 
-                <div className="my-2 border-t border-[#E2E8F0]" />
+                <div className="my-2 border-t border-slate-100" />
 
                 <div className="px-4 py-2 flex items-center justify-between gap-3">
-                  <span className="inline-flex items-center gap-2 text-xs font-semibold text-[#475569]">
-                    <Coins className="w-3.5 h-3.5" /> {t('currency', 'Currency')}
+                  <span className="inline-flex items-center gap-2 text-xs font-semibold text-slate-600">
+                    <Coins className="w-3.5 h-3.5 text-indigo-600" /> {t('currency', 'Currency')}
                   </span>
                   <select
                     aria-label="Select currency"
                     value={currency}
                     onChange={(e) => setCurrency(e.target.value as CurrencyCode)}
-                    className="text-xs font-semibold text-[#0F172A] bg-[#F1F5F9] border border-[#CBD5E1] rounded-lg px-2.5 py-1 focus:outline-none focus:border-[#166534]"
+                    className="text-xs font-semibold text-slate-800 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 focus:outline-none focus:border-indigo-600"
                   >
                     {CURRENCY_OPTIONS.map((c) => (
                       <option key={c.code} value={c.code}>
@@ -270,14 +267,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </div>
 
                 <div className="px-4 py-2 flex items-center justify-between gap-3">
-                  <span className="inline-flex items-center gap-2 text-xs font-semibold text-[#475569]">
-                    <Globe className="w-3.5 h-3.5" /> {t('language', 'Language')}
+                  <span className="inline-flex items-center gap-2 text-xs font-semibold text-slate-600">
+                    <Globe className="w-3.5 h-3.5 text-indigo-600" /> {t('language', 'Language')}
                   </span>
                   <select
                     aria-label="Select language"
                     value={language}
                     onChange={(e) => setLanguage(e.target.value as SupportedLanguage)}
-                    className="text-xs font-semibold text-[#0F172A] bg-[#F1F5F9] border border-[#CBD5E1] rounded-lg px-2.5 py-1 focus:outline-none focus:border-[#166534]"
+                    className="text-xs font-semibold text-slate-800 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 focus:outline-none focus:border-indigo-600"
                   >
                     {SUPPORTED_LANGUAGES.map((l) => (
                       <option key={l.code} value={l.code}>
@@ -289,16 +286,16 @@ export const Navbar: React.FC<NavbarProps> = ({
 
                 {onOpenDiagnostics && (
                   <>
-                    <div className="my-2 border-t border-[#E2E8F0]" />
+                    <div className="my-2 border-t border-slate-100" />
                     <button
                       type="button"
                       onClick={() => {
                         setMoreOpen(false);
                         onOpenDiagnostics();
                       }}
-                      className="w-full px-4 py-2 text-left text-xs font-medium text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC] flex items-center gap-2.5"
+                      className="w-full px-4 py-2 text-left text-xs font-medium text-slate-600 hover:text-indigo-600 hover:bg-indigo-50/50 flex items-center gap-2.5"
                     >
-                      <Activity className="w-3.5 h-3.5" />
+                      <Activity className="w-3.5 h-3.5 text-indigo-600" />
                       <span>{t('systemDiagnostics', 'System Diagnostics')}</span>
                     </button>
                   </>
@@ -313,28 +310,28 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={() => setUserMenuOpen((prev) => !prev)}
-                className="inline-flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-full text-xs font-semibold bg-[#FFFFFF] border border-[#CBD5E1] hover:border-[#166534] text-[#0F172A] transition-all shadow-xs"
+                className="inline-flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200/80 hover:border-indigo-300 text-slate-800 transition-all shadow-xs"
               >
                 {currentUser.preferences?.avatarUrl ? (
                   <img
                     src={currentUser.preferences.avatarUrl}
                     alt={currentUser.name}
-                    className="w-6 h-6 rounded-full object-cover"
+                    className="w-6 h-6 rounded-full object-cover ring-2 ring-indigo-500/20"
                   />
                 ) : (
-                  <span className="w-6 h-6 rounded-full bg-[#166534] text-[#FFFFFF] flex items-center justify-center font-bold text-[10px]">
+                  <span className="w-6 h-6 rounded-full bg-gradient-to-tr from-indigo-600 to-violet-600 text-white flex items-center justify-center font-bold text-[10px] shadow-xs">
                     {currentUser.name.charAt(0).toUpperCase()}
                   </span>
                 )}
                 <span className="max-w-[110px] truncate">{currentUser.name.split(' ')[0]}</span>
-                <ChevronDown className={`w-3.5 h-3.5 text-[#475569] transition-transform ${userMenuOpen ? 'rotate-180' : ''}`} />
+                <ChevronDown className={`w-3 h-3 text-slate-500 transition-transform ${userMenuOpen ? 'rotate-180' : ''}`} />
               </button>
 
               {userMenuOpen && (
-                <div className="absolute right-0 mt-2 w-64 bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl shadow-xl py-2 z-50">
-                  <div className="px-4 py-2.5 border-b border-[#E2E8F0]">
-                    <div className="font-semibold text-xs text-[#0F172A] truncate">{currentUser.name}</div>
-                    <div className="text-[11px] text-[#475569] truncate">{currentUser.email}</div>
+                <div className="absolute right-0 mt-2 w-64 bg-white/95 backdrop-blur-xl border border-slate-200 rounded-2xl shadow-xl py-2 z-50">
+                  <div className="px-4 py-2.5 border-b border-slate-100">
+                    <div className="font-semibold text-xs text-slate-900 truncate">{currentUser.name}</div>
+                    <div className="text-[11px] text-slate-500 truncate">{currentUser.email}</div>
                   </div>
 
                   <button
@@ -343,9 +340,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                       setUserMenuOpen(false);
                       navigate('vault');
                     }}
-                    className="w-full px-4 py-2.5 text-left text-xs text-[#0F172A] hover:bg-[#F8FAFC] flex items-center gap-2.5"
+                    className="w-full px-4 py-2.5 text-left text-xs text-slate-800 hover:bg-indigo-50/50 flex items-center gap-2.5"
                   >
-                    <ShieldCheck className="w-3.5 h-3.5 text-[#166534]" />
+                    <ShieldCheck className="w-3.5 h-3.5 text-indigo-600" />
                     <span>{t('travelVault', 'Travel Vault & Documents')}</span>
                   </button>
 
@@ -356,13 +353,13 @@ export const Navbar: React.FC<NavbarProps> = ({
                       if (onOpenSavedTrips) onOpenSavedTrips();
                       else navigate('itinerary');
                     }}
-                    className="w-full px-4 py-2.5 text-left text-xs text-[#0F172A] hover:bg-[#F8FAFC] flex items-center gap-2.5"
+                    className="w-full px-4 py-2.5 text-left text-xs text-slate-800 hover:bg-indigo-50/50 flex items-center gap-2.5"
                   >
-                    <Bookmark className="w-3.5 h-3.5 text-[#166534]" />
+                    <Bookmark className="w-3.5 h-3.5 text-indigo-600" />
                     <span>{t('mySavedTrips', 'My Saved Trips')} ({savedTripsCount})</span>
                   </button>
 
-                  <div className="my-1 border-t border-[#E2E8F0]" />
+                  <div className="my-1 border-t border-slate-100" />
 
                   <button
                     type="button"
@@ -370,7 +367,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       setUserMenuOpen(false);
                       if (onLogout) onLogout();
                     }}
-                    className="w-full px-4 py-2.5 text-left text-xs font-semibold text-[#EA580C] hover:bg-[#EA580C]/10 flex items-center gap-2.5"
+                    className="w-full px-4 py-2.5 text-left text-xs font-semibold text-rose-600 hover:bg-rose-50 flex items-center gap-2.5"
                   >
                     <LogOut className="w-3.5 h-3.5" />
                     <span>{t('signOut', 'Sign Out')}</span>
@@ -382,7 +379,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={() => onOpenAuth && onOpenAuth('signup')}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-[#166534] hover:bg-[#14532D] text-[#FFFFFF] shadow-sm hover:shadow transition-all ml-1"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white shadow-md shadow-indigo-500/20 active:scale-[0.98] transition-all ml-1"
             >
               <User className="w-3.5 h-3.5" />
               <span>{t('signUpLogIn', 'Sign Up / Log In')}</span>
@@ -395,7 +392,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           type="button"
           onClick={() => setMobileOpen((prev) => !prev)}
           aria-label="Toggle navigation menu"
-          className="lg:hidden p-2 rounded-full text-[#0F172A] hover:bg-[#F1F5F9]"
+          className="lg:hidden p-2 rounded-full text-slate-800 hover:bg-slate-100"
         >
           {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
         </button>
@@ -403,7 +400,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="lg:hidden border-t border-[#E2E8F0] bg-[#FFFFFF] px-5 py-4 space-y-1">
+        <div className="lg:hidden border-t border-slate-200 bg-white/95 backdrop-blur-xl px-5 py-4 space-y-1 shadow-lg">
           {CENTER_LINKS.map((item) => {
             const isActive = activeTab === item.id;
             return (
@@ -411,8 +408,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                 key={item.id}
                 type="button"
                 onClick={() => navigate(item.id)}
-                className={`w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
-                  isActive ? 'bg-[#166534] text-white shadow-xs' : 'text-slate-800 hover:bg-slate-100'
+                className={`w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ${
+                  isActive
+                    ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-500/20'
+                    : 'text-slate-800 hover:bg-slate-50'
                 }`}
               >
                 {getTabLabel(item.id)}
@@ -422,8 +421,10 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             type="button"
             onClick={() => navigate('budget')}
-            className={`w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
-              activeTab === 'budget' ? 'bg-[#166534] text-white shadow-xs' : 'text-slate-800 hover:bg-slate-100'
+            className={`w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ${
+              activeTab === 'budget'
+                ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-500/20'
+                : 'text-slate-800 hover:bg-slate-50'
             }`}
           >
             {t('groupAndSplit', 'Group & Budget Split')}
@@ -435,15 +436,15 @@ export const Navbar: React.FC<NavbarProps> = ({
               if (onOpenSavedTrips) onOpenSavedTrips();
               else navigate('itinerary');
             }}
-            className="w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-800 hover:bg-slate-100 transition-colors"
+            className="w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-800 hover:bg-slate-50 transition-colors"
           >
             {t('savedTrips', 'Saved Trips')} ({savedTripsCount})
           </button>
-          <div className="pt-2 border-t border-slate-200 grid grid-cols-2 gap-2">
+          <div className="pt-2 border-t border-slate-100 grid grid-cols-2 gap-2">
             <button
               type="button"
               onClick={() => navigate('vault')}
-              className="px-3 py-2 rounded-xl text-xs font-semibold text-slate-800 bg-white border border-slate-300 shadow-xs hover:border-[#166534]"
+              className="px-3 py-2 rounded-xl text-xs font-semibold text-slate-800 bg-white border border-slate-200 shadow-xs hover:border-indigo-500"
             >
               {t('travelVault', 'Travel Vault')}
             </button>
@@ -454,7 +455,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   setMobileOpen(false);
                   onOpenPacking();
                 }}
-                className="px-3 py-2 rounded-xl text-xs font-semibold text-slate-800 bg-white border border-slate-300 shadow-xs hover:border-[#166534]"
+                className="px-3 py-2 rounded-xl text-xs font-semibold text-slate-800 bg-white border border-slate-200 shadow-xs hover:border-indigo-400"
               >
                 {t('packingList', 'Packing List')}
               </button>
@@ -466,7 +467,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   setMobileOpen(false);
                   onOpenDiagnostics();
                 }}
-                className="px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-white border border-slate-300 shadow-xs hover:border-slate-400"
+                className="px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-white border border-slate-200 shadow-xs hover:border-slate-300"
               >
                 {t('systemDiagnostics', 'Diagnostics')}
               </button>
@@ -478,7 +479,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   setMobileOpen(false);
                   onExportPdf();
                 }}
-                className="px-3 py-2 rounded-xl text-xs font-semibold text-[#166534] bg-white border border-slate-300 shadow-xs hover:border-[#166534]"
+                className="px-3 py-2 rounded-xl text-xs font-semibold text-indigo-600 bg-white border border-slate-200 shadow-xs hover:border-indigo-300"
               >
                 {t('exportPdf', 'Export PDF')}
               </button>
@@ -494,10 +495,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <img
                       src={currentUser.preferences.avatarUrl}
                       alt={currentUser.name}
-                      className="w-8 h-8 rounded-full object-cover"
+                      className="w-8 h-8 rounded-full object-cover ring-2 ring-indigo-500/20"
                     />
                   ) : (
-                    <span className="w-8 h-8 rounded-full bg-[#166534] text-white flex items-center justify-center font-bold text-xs shadow-xs">
+                    <span className="w-8 h-8 rounded-full bg-gradient-to-tr from-indigo-600 to-violet-600 text-white flex items-center justify-center font-bold text-xs shadow-xs">
                       {currentUser.name.charAt(0).toUpperCase()}
                     </span>
                   )}
@@ -512,7 +513,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     setMobileOpen(false);
                     if (onLogout) onLogout();
                   }}
-                  className="px-2.5 py-1.5 text-orange-600 hover:bg-orange-50 rounded-lg text-xs flex items-center gap-1 font-semibold transition-colors"
+                  className="px-2.5 py-1.5 text-rose-600 hover:bg-rose-50 rounded-lg text-xs flex items-center gap-1 font-semibold transition-colors"
                 >
                   <LogOut className="w-3.5 h-3.5" />
                   <span>{t('signOut', 'Sign Out')}</span>
@@ -525,7 +526,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   setMobileOpen(false);
                   if (onOpenAuth) onOpenAuth('signup');
                 }}
-                className="w-full py-2.5 px-4 rounded-xl text-xs font-semibold bg-[#166534] hover:bg-[#14532D] text-white flex items-center justify-center gap-2 shadow-xs transition-colors"
+                className="w-full py-2.5 px-4 rounded-xl text-xs font-semibold bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white flex items-center justify-center gap-2 shadow-sm transition-all"
               >
                 <User className="w-3.5 h-3.5" />
                 <span>{t('signUpLogIn', 'Sign Up / Log In')}</span>

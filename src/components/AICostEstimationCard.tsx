@@ -31,7 +31,7 @@ export const AICostEstimationCard: React.FC<AICostEstimationCardProps> = ({
   if (isLoading && !estimation) {
     return (
       <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs flex items-center gap-2 text-sm text-slate-500">
-        <RefreshCw className="w-4 h-4 animate-spin text-[#166534]" />
+        <RefreshCw className="w-4 h-4 animate-spin text-[#4F46E5]" />
         <span>Calculating trip cost estimate...</span>
       </div>
     );
@@ -116,7 +116,7 @@ export const AICostEstimationCard: React.FC<AICostEstimationCardProps> = ({
                   onClick={() => onUpdateParams({ travelStyle: style })}
                   className={`px-3 py-1 rounded-full capitalize transition-colors ${
                     estimation.travelStyle === style
-                      ? 'bg-[#166534] text-white font-semibold shadow-xs'
+                      ? 'bg-[#4F46E5] text-white font-semibold shadow-xs'
                       : 'text-slate-600 hover:text-slate-900 font-medium'
                   }`}
                 >
@@ -129,7 +129,7 @@ export const AICostEstimationCard: React.FC<AICostEstimationCardProps> = ({
           <button
             type="button"
             onClick={onRefresh}
-            className="p-2 rounded-full text-slate-500 hover:text-[#166534] hover:bg-slate-50 transition-colors"
+            className="p-2 rounded-full text-slate-500 hover:text-[#4F46E5] hover:bg-slate-50 transition-colors"
             aria-label="Refresh cost estimate"
           >
             <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
@@ -140,7 +140,7 @@ export const AICostEstimationCard: React.FC<AICostEstimationCardProps> = ({
             onClick={handleCopySummary}
             className="inline-flex items-center gap-1 text-slate-600 hover:text-slate-900 font-medium"
           >
-            {copied ? <Check className="w-3.5 h-3.5 text-[#166534]" /> : <Copy className="w-3.5 h-3.5" />}
+            {copied ? <Check className="w-3.5 h-3.5 text-[#4F46E5]" /> : <Copy className="w-3.5 h-3.5" />}
             <span>{copied ? 'Copied' : 'Copy'}</span>
           </button>
 
@@ -148,7 +148,7 @@ export const AICostEstimationCard: React.FC<AICostEstimationCardProps> = ({
             <button
               type="button"
               onClick={onOpenExportSheet}
-              className="inline-flex items-center gap-1 text-[#166534] font-semibold hover:underline"
+              className="inline-flex items-center gap-1 text-[#4F46E5] font-semibold hover:underline"
             >
               <FileDown className="w-3.5 h-3.5" />
               <span>Export</span>
@@ -169,12 +169,12 @@ export const AICostEstimationCard: React.FC<AICostEstimationCardProps> = ({
             type="button"
             onClick={() => setActiveTab(tab.id)}
             className={`relative pb-2.5 transition-colors ${
-              activeTab === tab.id ? 'text-[#166534] font-bold' : 'text-slate-600 hover:text-slate-900 font-medium'
+              activeTab === tab.id ? 'text-[#4F46E5] font-bold' : 'text-slate-600 hover:text-slate-900 font-medium'
             }`}
           >
             {tab.label}
             {activeTab === tab.id && (
-              <span className="absolute left-0 right-0 bottom-0 h-[2px] bg-[#166534] rounded-full" />
+              <span className="absolute left-0 right-0 bottom-0 h-[2px] bg-[#4F46E5] rounded-full" />
             )}
           </button>
         ))}

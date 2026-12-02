@@ -93,7 +93,7 @@ export const PopularPlaces: React.FC<PopularPlacesProps> = ({
           </h2>
         </div>
 
-        <form onSubmit={handleSearch} className="flex items-center gap-2 border-b-2 border-slate-300 focus-within:border-[#166534] py-1.5 min-w-[240px] transition-colors">
+        <form onSubmit={handleSearch} className="flex items-center gap-2 border-b-2 border-slate-300 focus-within:border-[#4F46E5] py-1.5 min-w-[240px] transition-colors">
           <Search className="w-4 h-4 text-slate-500" />
           <input
             type="text"
@@ -102,7 +102,7 @@ export const PopularPlaces: React.FC<PopularPlacesProps> = ({
             placeholder="Search city sights..."
             className="w-full bg-transparent text-sm text-slate-900 placeholder-slate-400 focus:outline-none"
           />
-          <button type="submit" className="text-xs font-bold text-[#166534] hover:underline shrink-0">
+          <button type="submit" className="text-xs font-bold text-[#4F46E5] hover:underline shrink-0">
             Find
           </button>
         </form>
@@ -118,11 +118,11 @@ export const PopularPlaces: React.FC<PopularPlacesProps> = ({
               type="button"
               onClick={() => handleCategoryChange(cat.id)}
               className={`relative pb-2.5 text-sm whitespace-nowrap transition-colors ${
-                active ? 'text-[#166534] font-bold' : 'text-slate-600 hover:text-slate-900 font-medium'
+                active ? 'text-[#4F46E5] font-bold' : 'text-slate-600 hover:text-slate-900 font-medium'
               }`}
             >
               {cat.label}
-              {active && <span className="absolute left-0 right-0 bottom-0 h-[2.5px] bg-[#166534] rounded-full" />}
+              {active && <span className="absolute left-0 right-0 bottom-0 h-[2.5px] bg-[#4F46E5] rounded-full" />}
             </button>
           );
         })}
@@ -130,7 +130,7 @@ export const PopularPlaces: React.FC<PopularPlacesProps> = ({
 
       {isLoading ? (
         <div className="py-12 flex items-center justify-center gap-2 text-sm text-slate-500">
-          <Loader2 className="w-4 h-4 animate-spin text-[#166534]" />
+          <Loader2 className="w-4 h-4 animate-spin text-[#4F46E5]" />
           <span>Finding notable places in {cityInput}...</span>
         </div>
       ) : errorMsg ? (
@@ -147,7 +147,7 @@ export const PopularPlaces: React.FC<PopularPlacesProps> = ({
               CATEGORY_FALLBACK_IMAGES['All'];
 
             return (
-              <article key={place.id} className="group bg-white rounded-2xl p-4 border border-slate-200 shadow-xs hover:border-emerald-400 hover:shadow-md transition-all space-y-3">
+              <article key={place.id} className="group bg-white rounded-2xl p-4 border border-slate-200 shadow-xs hover:border-indigo-400 hover:shadow-md transition-all space-y-3">
                 <div
                   onClick={() => onSelectPlaceForMap?.(place)}
                   className="relative overflow-hidden rounded-xl aspect-[16/10] bg-slate-100 cursor-pointer"
@@ -164,7 +164,7 @@ export const PopularPlaces: React.FC<PopularPlacesProps> = ({
                   <div className="flex items-start justify-between gap-2">
                     <h3
                       onClick={() => onSelectPlaceForMap?.(place)}
-                      className="font-display text-base font-bold text-slate-900 hover:text-[#166534] cursor-pointer line-clamp-1 transition-colors"
+                      className="font-display text-base font-bold text-slate-900 hover:text-[#4F46E5] cursor-pointer line-clamp-1 transition-colors"
                     >
                       {place.name}
                     </h3>
@@ -187,7 +187,7 @@ export const PopularPlaces: React.FC<PopularPlacesProps> = ({
                       className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold shadow-xs transition-colors ${
                         inPlan
                           ? 'bg-emerald-50 text-emerald-800 border border-emerald-300'
-                          : 'bg-[#166534] hover:bg-[#14532D] text-white'
+                          : 'bg-[#4F46E5] hover:bg-[#4338CA] text-white'
                       }`}
                     >
                       {inPlan ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
@@ -199,7 +199,7 @@ export const PopularPlaces: React.FC<PopularPlacesProps> = ({
                         <button
                           type="button"
                           onClick={() => onSelectPlaceForMap(place)}
-                          className="inline-flex items-center gap-1 text-slate-600 hover:text-[#166534] font-medium transition-colors"
+                          className="inline-flex items-center gap-1 text-slate-600 hover:text-[#4F46E5] font-medium transition-colors"
                         >
                           <MapPin className="w-3.5 h-3.5 text-emerald-600" />
                           <span>Map</span>

@@ -16,7 +16,7 @@ export const WeatherWidget: React.FC<WeatherWidgetProps> = ({
   if (isLoading) {
     return (
       <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex items-center gap-2 text-xs text-slate-500">
-        <RefreshCw className="w-4 h-4 animate-spin text-[#166534]" />
+        <RefreshCw className="w-4 h-4 animate-spin text-[#4F46E5]" />
         <span>Checking live weather...</span>
       </div>
     );
@@ -45,7 +45,7 @@ export const WeatherWidget: React.FC<WeatherWidgetProps> = ({
           type="button"
           onClick={onRefresh}
           aria-label="Refresh weather"
-          className="p-2 rounded-full text-slate-400 hover:text-[#166534] hover:bg-slate-50 transition-colors"
+          className="p-2 rounded-full text-slate-400 hover:text-[#4F46E5] hover:bg-slate-50 transition-colors"
         >
           <RefreshCw className="w-4 h-4" />
         </button>
