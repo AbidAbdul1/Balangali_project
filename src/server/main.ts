@@ -4,6 +4,8 @@ import net from 'node:net';
 dns.setDefaultResultOrder('ipv4first');
 net.setDefaultAutoSelectFamily(false);
 import express, { Request, Response } from 'express';
+import fs from 'node:fs';
+import path from 'node:path';
 import os from 'os';
 import { createServer as createViteServer } from 'vite';
 import { GoogleGenAI, Type } from '@google/genai';
@@ -24,9 +26,22 @@ import { DESTINATION_IMAGE_REGISTRY } from '../utils/destinationImages';
 dotenv.config();
 
 const app = express();
-const PORT = 3000;
+const PORT = Number(process.env.PORT) || 3000;
+
+// Respect reverse proxy headers (Render, Railway, Cloud Run) for accurate client IP rate-limiting
+app.set('trust proxy', 1);
 
 app.use(express.json({ limit: '8mb' }));
+
+// Health check endpoint for zero-downtime cloud deployments
+app.get('/api/health', (_req, res) => {
+  res.status(200).json({
+    status: 'ok',
+    uptimeSec: Math.round(process.uptime()),
+    environment: process.env.NODE_ENV || 'development',
+    timestamp: new Date().toISOString(),
+  });
+});
 
 // Security headers
 app.use((_req, res, next) => {
@@ -3647,9 +3662,14 @@ Return a concise AI travel economics summary (2-3 sentences) explaining where th
 });
 
 
-// Mount Vite middleware in development mode
+// Mount Vite middleware in development mode, or serve prebuilt dist/ in production
 async function startServer() {
-  const isProd = process.env.NODE_ENV === 'production';
+  const distDir = path.resolve(process.cwd(), 'dist');
+  const distIndex = path.join(distDir, 'index.html');
+  const isProd =
+    process.env.NODE_ENV === 'production' ||
+    (process.env.RENDER === 'true' && fs.existsSync(distIndex));
+
   if (!isProd) {
     const vite = await createViteServer({
       server: { middlewareMode: true },
@@ -3658,14 +3678,15 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     // Serve static files in production
-    app.use(express.static('dist'));
-    app.get('*', (_req, res) => {
-      res.sendFile('dist/index.html', { root: '.' });
+    app.use(express.static(distDir, { maxAge: '7d', index: false }));
+    app.get('*', (req, res, next) => {
+      if (req.path.startsWith('/api/')) return next();
+      return res.sendFile(distIndex);
     });
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`AI-TRAVELMATE server running on http://localhost:${PORT}`);
+    console.log(`AI-TRAVELMATE server running on http://0.0.0.0:${PORT} (${isProd ? 'production' : 'development'})`);
   });
 }
 
