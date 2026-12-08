@@ -1546,35 +1546,39 @@ function predictTrafficForSegment(
 
   const freeFlow = corridor.baseFreeFlowSpeedKmh;
 
-  // 1. Historical Baseline Model: Time of day curve
-  // Peak rush hours: morning (8-10am), evening (5-8pm)
+  // 1. Calibrated Time-of-Day Rush Hour Curve
+  // Morning peak (8-9 AM), Evening peak (5-7 PM), Shoulder hours (10 AM, 4 PM, 8 PM), Midday, Night
   let timeOfDayPenalty = 0;
-  if ((departureHour >= 8 && departureHour <= 10) || (departureHour >= 17 && departureHour <= 20)) {
-    timeOfDayPenalty = corridor.isArterial ? 0.38 : 0.25; // 38% speed reduction during rush hour
-  } else if (departureHour >= 11 && departureHour <= 16) {
-    timeOfDayPenalty = 0.15;
-  } else if (departureHour >= 21 || departureHour <= 6) {
-    timeOfDayPenalty = 0.02; // late night free flow
+  if (departureHour >= 17 && departureHour <= 19) {
+    timeOfDayPenalty = corridor.isArterial ? 0.48 : 0.36; // Evening rush peak
+  } else if (departureHour >= 8 && departureHour <= 9) {
+    timeOfDayPenalty = corridor.isArterial ? 0.45 : 0.34; // Morning rush peak
+  } else if (departureHour === 10 || departureHour === 16 || departureHour === 20) {
+    timeOfDayPenalty = corridor.isArterial ? 0.30 : 0.22; // Shoulder rush hours
+  } else if (departureHour >= 11 && departureHour <= 15) {
+    timeOfDayPenalty = 0.16; // Midday steady flow
+  } else {
+    timeOfDayPenalty = 0.04; // Early morning / late night free flow
   }
 
-  // 2. Day of Week modifier
+  // 2. Day of Week modifier (weekdays have stronger commuter peaks than weekends)
   const isWeekend = ['saturday', 'sunday'].includes(dayOfWeek.toLowerCase());
-  const dayModifier = isWeekend ? -0.05 : 0.05;
+  const dayModifier = isWeekend ? -0.08 : 0.05;
 
-  // 3. Weather Friction factor (Rain / Heat / Visibility)
+  // 3. Weather Friction factor (Rain / Visibility)
   const weatherPenalty = weatherFriction * 0.22;
 
-  // 4. ML Regressor output (Random Forest simulated response curve)
-  const totalSpeedReductionFactor = Math.min(0.75, Math.max(0.05, timeOfDayPenalty + dayModifier + weatherPenalty));
-  const predictedSpeedKmh = Math.max(12, Math.round(freeFlow * (1 - totalSpeedReductionFactor)));
+  // 4. Effective speed & congestion calculation
+  const totalSpeedReductionFactor = Math.min(0.76, Math.max(0.04, timeOfDayPenalty + dayModifier + weatherPenalty));
+  const predictedSpeedKmh = Math.max(10, Math.round(freeFlow * (1 - totalSpeedReductionFactor)));
 
   // Congestion index calculation (0 = free flow, 100 = gridlock)
   const congestionIndex = Math.min(100, Math.round((1 - predictedSpeedKmh / freeFlow) * 100));
 
   let congestionLevel: 'Low' | 'Moderate' | 'Heavy' | 'Severe' = 'Low';
-  if (congestionIndex > 65) congestionLevel = 'Severe';
-  else if (congestionIndex > 45) congestionLevel = 'Heavy';
-  else if (congestionIndex > 25) congestionLevel = 'Moderate';
+  if (congestionIndex >= 65) congestionLevel = 'Severe';
+  else if (congestionIndex >= 45) congestionLevel = 'Heavy';
+  else if (congestionIndex >= 25) congestionLevel = 'Moderate';
 
   // Calculate duration
   const baseDurationMin = (baseDistanceKm / freeFlow) * 60;
@@ -1767,11 +1771,13 @@ app.post('/api/routes', async (req: Request, res: Response) => {
       departureTime = '09:00',
       dayOfWeek = 'Monday',
       travelMode = 'driving',
+      rainfallMm = 0,
       optimizationFlags: rawOptFlags = ['avoid_heavy_traffic', 'auto_reroute'],
       preferredRouteId,
     } = req.body;
 
     const optimizationFlags: string[] = Array.isArray(rawOptFlags) ? rawOptFlags.map(String) : [];
+    const weatherFriction = Number(rainfallMm) > 0 ? (Number(rainfallMm) > 5 ? 1.0 : 0.5) : 0.0;
 
     if (!origin || !destination) {
       return res.status(400).json({ error: { code: 'INVALID_INPUT', message: 'Origin and destination coordinates are required.' } });
@@ -1834,6 +1840,7 @@ app.post('/api/routes', async (req: Request, res: Response) => {
     };
     const gTravelMode = googleTravelModeMap[modeNormalized];
 
+    let googleAltRoute: { distanceKm: number; durationMin: number; geometry: [number, number][] } | null = null;
     if (modeNormalized === 'flight') {
       const straightKm = calculateHaversineDistanceKm(origLat, origLng, destLat, destLng);
       distanceKm = Math.round(straightKm * 10) / 10;
@@ -1861,9 +1868,24 @@ app.post('/api/routes', async (req: Request, res: Response) => {
           origin: { location: { latLng: { latitude: origLat, longitude: origLng } } },
           destination: { location: { latLng: { latitude: destLat, longitude: destLng } } },
           travelMode: gTravelMode,
+          computeAlternativeRoutes: gTravelMode === 'DRIVE' || gTravelMode === 'TWO_WHEELER',
         };
         if (gTravelMode === 'DRIVE' || gTravelMode === 'TWO_WHEELER') {
           bodyPayload.routingPreference = 'TRAFFIC_AWARE';
+          if (optimizationFlags.includes('avoid_tolls')) {
+            bodyPayload.routeModifiers = { avoidTolls: true };
+          }
+          // Pass future departureTime if user chose a later time today so Google computes predictive live traffic
+          const [depHStr, depMStr] = String(departureTime || '').split(':');
+          const depH = parseInt(depHStr || '', 10);
+          const depM = parseInt(depMStr || '0', 10);
+          if (!isNaN(depH) && depH >= 0 && depH <= 23) {
+            const candidateDate = new Date();
+            candidateDate.setHours(depH, isNaN(depM) ? 0 : depM, 0, 0);
+            if (candidateDate.getTime() > Date.now() + 60_000) {
+              bodyPayload.departureTime = candidateDate.toISOString();
+            }
+          }
         }
         const gResp = await fetch('https://routes.googleapis.com/directions/v2:computeRoutes', {
           method: 'POST',
@@ -1892,6 +1914,15 @@ app.post('/api/routes', async (req: Request, res: Response) => {
             if (route.polyline?.encodedPolyline) {
               routeGeometry = decodeGooglePolyline(route.polyline.encodedPolyline);
             }
+            if (gData.routes?.length > 1 && gData.routes[1]?.polyline?.encodedPolyline) {
+              const altR = gData.routes[1];
+              const altSec = parseInt(String(altR.duration || altR.staticDuration || '0').replace('s', ''), 10) || 0;
+              googleAltRoute = {
+                distanceKm: Math.round(((altR.distanceMeters || 0) / 1000) * 10) / 10,
+                durationMin: Math.max(1, Math.round(altSec / 60)),
+                geometry: decodeGooglePolyline(altR.polyline.encodedPolyline),
+              };
+            }
             if (Array.isArray(route.legs?.[0]?.steps)) {
               steps = route.legs[0].steps.slice(0, 8).map((s: any) => ({
                 instruction: s.navigationInstruction?.instructions || 'Continue along route',
@@ -1911,8 +1942,8 @@ app.post('/api/routes', async (req: Request, res: Response) => {
       }
     }
 
-    // Priority 2: Call real public OSRM service (with alternatives=true) if Google Routes didn't populate geometry
-    let osrmAltRoute: { distanceKm: number; durationMin: number; geometry: [number, number][] } | null = null;
+    // Priority 2: Call real public OSRM service (with alternatives=true + real road-snapped bypass fallback)
+    let osrmAltRoute: { distanceKm: number; durationMin: number; geometry: [number, number][] } | null = googleAltRoute;
     if (!usedGoogleTraffic) {
       try {
         const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${origLng},${origLat};${destLng},${destLat}?overview=full&geometries=geojson&steps=true&alternatives=true`;
@@ -1927,16 +1958,48 @@ app.post('/api/routes', async (req: Request, res: Response) => {
           if (osrmJson.routes && osrmJson.routes.length > 0) {
             const mainRoute = osrmJson.routes[0];
             distanceKm = Math.round((mainRoute.distance / 1000) * 10) / 10;
-            baseDurationMin = Math.round(mainRoute.duration / 60);
+            baseDurationMin = Math.max(1, Math.round(mainRoute.duration / 60));
             routeGeometry = mainRoute.geometry.coordinates.map((coord: [number, number]) => [coord[1], coord[0]]);
 
             if (osrmJson.routes.length > 1 && osrmJson.routes[1]?.geometry?.coordinates?.length > 1) {
               const alt = osrmJson.routes[1];
               osrmAltRoute = {
                 distanceKm: Math.round((alt.distance / 1000) * 10) / 10,
-                durationMin: Math.round(alt.duration / 60),
+                durationMin: Math.max(1, Math.round(alt.duration / 60)),
                 geometry: alt.geometry.coordinates.map((coord: [number, number]) => [coord[1], coord[0]]),
               };
+            } else if (!['flight', 'train'].includes(modeNormalized)) {
+              // Query a real road-snapped outer bypass corridor via perpendicular midpoint waypoint
+              try {
+                const midLat = (origLat + destLat) / 2;
+                const midLng = (origLng + destLng) / 2;
+                const dLat = destLat - origLat;
+                const dLng = destLng - origLng;
+                const span = Math.sqrt(dLat * dLat + dLng * dLng) || 0.01;
+                const offset = Math.min(0.04, Math.max(0.008, span * 0.16));
+                const viaLat = Number((midLat + (-dLng / span) * offset).toFixed(5));
+                const viaLng = Number((midLng + (dLat / span) * offset).toFixed(5));
+                const bypassCtrl = new AbortController();
+                const bypassTid = setTimeout(() => bypassCtrl.abort(), 2500);
+                const bypassResp = await fetch(
+                  `https://router.project-osrm.org/route/v1/driving/${origLng},${origLat};${viaLng},${viaLat};${destLng},${destLat}?overview=full&geometries=geojson`,
+                  { signal: bypassCtrl.signal }
+                );
+                clearTimeout(bypassTid);
+                if (bypassResp.ok) {
+                  const bypassJson = await bypassResp.json();
+                  const bRoute = bypassJson.routes?.[0];
+                  if (bRoute?.geometry?.coordinates?.length > 1) {
+                    osrmAltRoute = {
+                      distanceKm: Math.round((bRoute.distance / 1000) * 10) / 10,
+                      durationMin: Math.max(1, Math.round(bRoute.duration / 60)),
+                      geometry: bRoute.geometry.coordinates.map((coord: [number, number]) => [coord[1], coord[0]]),
+                    };
+                  }
+                }
+              } catch {
+                // Fall back to geometric bypass if waypoint query times out
+              }
             }
 
             if (mainRoute.legs?.[0]?.steps) {
@@ -1958,7 +2021,7 @@ app.post('/api/routes', async (req: Request, res: Response) => {
       routingSource = 'Haversine Multi-Waypoint Geometric Routing (Fallback)';
       distanceKm = calculateHaversineDistanceKm(origLat, origLng, destLat, destLng);
       distanceKm = Math.round(distanceKm * 1.28 * 10) / 10;
-      baseDurationMin = Math.round((distanceKm / 35) * 60);
+      baseDurationMin = Math.max(2, Math.round((distanceKm / 35) * 60));
 
       const intermediateSteps = 8;
       routeGeometry = [];
@@ -1973,7 +2036,8 @@ app.post('/api/routes', async (req: Request, res: Response) => {
     if (!usedGoogleTraffic) {
       const [hStr] = departureTime.split(':');
       const hour = parseInt(hStr || '9', 10);
-      const trafficPred = predictTrafficForSegment('corridor-auto', hour, dayOfWeek, 0, distanceKm);
+      const trafficPred = predictTrafficForSegment('corridor-auto', hour, dayOfWeek, weatherFriction, distanceKm);
+      trafficSource = `Time-of-Day & Weather Corridor Model (${trafficPred.congestionLevel} · ${trafficPred.congestionIndex}% load)`;
       if (modeNormalized === 'train') {
         baseDurationMin = Math.max(25, Math.round((distanceKm / 65) * 60));
         trafficAdjustedDurationMin = baseDurationMin;
@@ -1982,12 +2046,28 @@ app.post('/api/routes', async (req: Request, res: Response) => {
         routingSource = 'Intercity Rail Corridor (Estimated)';
         trafficSource = 'Rail Schedule Estimate';
       } else if (modeNormalized === 'two_wheeler' || modeNormalized === 'bike') {
-        trafficAdjustedDurationMin = Math.max(5, Math.round(baseDurationMin * 0.9));
-        trafficDelayMin = Math.max(0, trafficAdjustedDurationMin - baseDurationMin);
+        const bikeFactor = 1 + (trafficPred.congestionIndex / 100) * 0.45;
+        trafficAdjustedDurationMin = Math.max(4, Math.round(baseDurationMin * 0.85 * bikeFactor));
+        trafficDelayMin = Math.max(0, trafficAdjustedDurationMin - Math.round(baseDurationMin * 0.85));
         trafficCongestionLevel = trafficPred.congestionLevel;
+      } else if (modeNormalized === 'walking') {
+        baseDurationMin = Math.max(5, Math.round((distanceKm / 4.8) * 60));
+        trafficAdjustedDurationMin = baseDurationMin;
+        trafficDelayMin = 0;
+        trafficCongestionLevel = 'Low';
+        trafficSource = 'Pedestrian Pace Estimate';
       } else {
-        trafficAdjustedDurationMin = Math.max(baseDurationMin, trafficPred.trafficDurationMin);
-        trafficDelayMin = trafficAdjustedDurationMin - baseDurationMin;
+        // Apply proportional congestion multiplier to actual OSRM road duration so heavy traffic always produces accurate delay
+        const congestionMultiplier =
+          trafficPred.congestionLevel === 'Severe'
+            ? 1 + Math.max(0.55, trafficPred.congestionIndex / 100)
+            : trafficPred.congestionLevel === 'Heavy'
+              ? 1 + Math.max(0.35, trafficPred.congestionIndex / 120)
+              : trafficPred.congestionLevel === 'Moderate'
+                ? 1 + Math.max(0.15, trafficPred.congestionIndex / 180)
+                : 1.0;
+        trafficAdjustedDurationMin = Math.max(baseDurationMin, Math.round(baseDurationMin * congestionMultiplier));
+        trafficDelayMin = Math.max(0, trafficAdjustedDurationMin - baseDurationMin);
         trafficCongestionLevel = trafficPred.congestionLevel;
       }
     }

@@ -622,6 +622,7 @@ export default function App() {
           departureTime: depTimeToUse,
           dayOfWeek: new Date().toLocaleDateString('en-US', { weekday: 'long' }),
           travelMode: modeToUse,
+          rainfallMm: weather?.current?.precipitationMm || 0,
           optimizationFlags: flagsToUse,
           preferredRouteId,
         }),
