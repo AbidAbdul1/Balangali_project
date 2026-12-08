@@ -553,3 +553,83 @@ describe('7. Saved Trips Database Filtering & Ghost Isolation', () => {
   });
 });
 
+describe('8. Strict Per-User & Per-Guest Data Isolation', () => {
+  it('isolates reminders strictly between User A, User B, and Guest sessions', async () => {
+    // Register User A & User B
+    const regA = await fetch(`${baseUrl}/api/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: 'User Alpha', email: 'alpha@isolation.test', password: 'Password123!' }),
+    });
+    const dataA = await regA.json();
+    const tokenA = dataA.token;
+
+    const regB = await fetch(`${baseUrl}/api/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: 'User Beta', email: 'beta@isolation.test', password: 'Password123!' }),
+    });
+    const dataB = await regB.json();
+    const tokenB = dataB.token;
+
+    // User A creates a private reminder
+    const createA = await fetch(`${baseUrl}/api/reminders`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokenA}` },
+      body: JSON.stringify({ title: 'Alpha Passport Renewal' }),
+    });
+    assert.equal(createA.status, 201);
+    const remA = (await createA.json()).reminder;
+
+    // Guest 1 creates a guest reminder
+    const createG1 = await fetch(`${baseUrl}/api/reminders`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Guest-Id': 'guest_device_one_1234' },
+      body: JSON.stringify({ title: 'Guest One Packing Check' }),
+    });
+    assert.equal(createG1.status, 201);
+
+    // User B lists reminders -> must NOT see User A's or Guest 1's reminders
+    const listB = await fetch(`${baseUrl}/api/reminders`, {
+      headers: { Authorization: `Bearer ${tokenB}` },
+    });
+    const listBData = await listB.json();
+    assert.equal(listBData.reminders.some((r: any) => r.id === remA.id), false);
+    assert.equal(listBData.reminders.some((r: any) => r.title.includes('Guest One')), false);
+
+    // User B cannot toggle or delete User A's reminder
+    const patchB = await fetch(`${baseUrl}/api/reminders/${remA.id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokenB}` },
+      body: JSON.stringify({ completed: true }),
+    });
+    assert.equal(patchB.status, 404);
+
+    const delB = await fetch(`${baseUrl}/api/reminders/${remA.id}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${tokenB}` },
+    });
+    assert.equal(delB.status, 404);
+
+    // Guest 2 must NOT see Guest 1's reminder
+    const listG2 = await fetch(`${baseUrl}/api/reminders`, {
+      headers: { 'X-Guest-Id': 'guest_device_two_5678' },
+    });
+    const listG2Data = await listG2.json();
+    assert.equal(listG2Data.reminders.length, 0);
+
+    // User A CAN still see and delete their own reminder
+    const listA = await fetch(`${baseUrl}/api/reminders`, {
+      headers: { Authorization: `Bearer ${tokenA}` },
+    });
+    const listAData = await listA.json();
+    assert.equal(listAData.reminders.some((r: any) => r.id === remA.id), true);
+
+    const delA = await fetch(`${baseUrl}/api/reminders/${remA.id}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${tokenA}` },
+    });
+    assert.equal(delA.status, 200);
+  });
+});
+

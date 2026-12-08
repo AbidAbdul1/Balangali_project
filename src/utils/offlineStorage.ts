@@ -30,17 +30,21 @@ function openDB(): Promise<IDBDatabase> {
 
 export interface OfflineTripRecord extends ItineraryPlan {
   downloadedAt: string;
+  ownerScope?: string;
   emergencyContacts?: string;
   accommodationNotes?: string;
 }
 
 export async function saveTripOffline(
   trip: ItineraryPlan,
-  extras?: { emergencyContacts?: string; accommodationNotes?: string }
+  extras?: { emergencyContacts?: string; accommodationNotes?: string; ownerScope?: string }
 ): Promise<void> {
   const db = await openDB();
+  const scope = extras?.ownerScope || 'guest';
   const record: OfflineTripRecord = {
     ...trip,
+    id: `${scope}::${trip.id}`,
+    ownerScope: scope,
     downloadedAt: new Date().toISOString(),
     emergencyContacts: extras?.emergencyContacts,
     accommodationNotes: extras?.accommodationNotes,
@@ -53,15 +57,17 @@ export async function saveTripOffline(
   });
 }
 
-export async function getOfflineTrips(): Promise<OfflineTripRecord[]> {
+export async function getOfflineTrips(ownerScope?: string): Promise<OfflineTripRecord[]> {
   try {
     const db = await openDB();
-    return await new Promise((resolve, reject) => {
+    const all: OfflineTripRecord[] = await new Promise((resolve, reject) => {
       const tx = db.transaction(STORE_TRIPS, 'readonly');
       const req = tx.objectStore(STORE_TRIPS).getAll();
       req.onsuccess = () => resolve(req.result || []);
       req.onerror = () => reject(req.error);
     });
+    if (!ownerScope) return all;
+    return all.filter((r) => r.ownerScope === ownerScope);
   } catch {
     return [];
   }

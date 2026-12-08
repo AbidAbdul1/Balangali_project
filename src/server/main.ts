@@ -3388,20 +3388,46 @@ function ensureSeedTrip(): void {
 }
 ensureSeedTrip();
 
+function resolveTripActorOwner(req: AuthenticatedRequest): {
+  ownerId: string;
+  userId: string | null;
+  userEmail: string;
+  isAuthenticated: boolean;
+} {
+  if (req.user?.id) {
+    return {
+      ownerId: req.user.id,
+      userId: req.user.id,
+      userEmail: (req.user.email || '').toLowerCase(),
+      isAuthenticated: true,
+    };
+  }
+  const rawGuest = String(req.headers['x-guest-id'] || '').trim();
+  const safeGuest = /^[a-zA-Z0-9_-]{6,64}$/.test(rawGuest) ? rawGuest : 'anonymous';
+  return {
+    ownerId: `guest:${safeGuest}`,
+    userId: null,
+    userEmail: '',
+    isAuthenticated: false,
+  };
+}
+
 app.get('/api/saved-trips', optionalAuth, (req: AuthenticatedRequest, res: Response) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
   try {
-    const userId = req.user?.id;
-    const userEmail = req.user?.email;
-    const rows = userId
+    const actor = resolveTripActorOwner(req);
+    const rows = actor.isAuthenticated
       ? (db
           .prepare(
             `SELECT DISTINCT t.trip_json FROM trips t
              LEFT JOIN trip_members m ON t.id = m.trip_id
-             WHERE t.owner_id IS NULL OR t.owner_id = ? OR m.user_id = ? OR LOWER(m.email) = ?
+             WHERE t.owner_id = ? OR m.user_id = ? OR LOWER(m.email) = ?
              ORDER BY t.updated_at DESC`
           )
-          .all(userId, userId, userEmail || '') as any[])
-      : (db.prepare('SELECT trip_json FROM trips WHERE owner_id IS NULL ORDER BY updated_at DESC').all() as any[]);
+          .all(actor.ownerId, actor.userId, actor.userEmail) as any[])
+      : (db
+          .prepare('SELECT trip_json FROM trips WHERE owner_id = ? ORDER BY updated_at DESC')
+          .all(actor.ownerId) as any[]);
 
     const trips = rows
       .map((r) => {
@@ -3418,49 +3444,73 @@ app.get('/api/saved-trips', optionalAuth, (req: AuthenticatedRequest, res: Respo
         return totalItems > 0 && t.title !== 'Group Trip Room';
       });
 
-    return res.json({ success: true, trips });
+    return res.json({ success: true, ownerScope: actor.ownerId, trips });
   } catch {
     return res.json({ success: true, trips: [] });
   }
 });
 
 app.post('/api/saved-trips', optionalAuth, (req: AuthenticatedRequest, res: Response) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
   try {
     const trip = req.body;
     if (!trip || !trip.title) {
       return res.status(400).json({ error: { code: 'INVALID_TRIP', message: 'Trip title and details are required.' } });
     }
+    const actor = resolveTripActorOwner(req);
     const now = new Date().toISOString();
-    const id = trip.id || `trip-${Date.now()}`;
+    const rawId = String(trip.id || '').trim();
+    let id =
+      !rawId || rawId === 'itinerary-user' || rawId === 'trip-pilot-vijayawada-classic'
+        ? `trip_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`
+        : rawId;
+
+    const existing = db.prepare('SELECT id, owner_id FROM trips WHERE id = ?').get(id) as any;
+    if (existing) {
+      const isOwner = existing.owner_id === actor.ownerId;
+      let isEditorMember = false;
+      if (!isOwner && actor.isAuthenticated && actor.userId) {
+        const member = db
+          .prepare(
+            "SELECT role FROM trip_members WHERE trip_id = ? AND (user_id = ? OR LOWER(email) = ?) AND role IN ('owner','editor')"
+          )
+          .get(id, actor.userId, actor.userEmail);
+        isEditorMember = Boolean(member);
+      }
+      if (!isOwner && !isEditorMember) {
+        return res.status(403).json({
+          success: false,
+          error: { code: 'FORBIDDEN', message: 'You do not have edit access to this trip.' },
+        });
+      }
+
+      const updatedTrip = {
+        ...trip,
+        id,
+        ownerId: existing.owner_id,
+        updatedAt: now,
+        createdAt: trip.createdAt || now,
+      };
+      db.prepare('UPDATE trips SET title = ?, trip_json = ?, updated_at = ? WHERE id = ?').run(
+        updatedTrip.title,
+        JSON.stringify(updatedTrip),
+        now,
+        id
+      );
+      return res.json({ success: true, trip: updatedTrip });
+    }
+
     const newTrip = {
       ...trip,
       id,
-      ownerId: trip.ownerId ?? req.user?.id ?? null,
+      ownerId: actor.ownerId,
       updatedAt: now,
       createdAt: trip.createdAt || now,
     };
 
-    const existing = db.prepare('SELECT id, owner_id FROM trips WHERE id = ?').get(id) as any;
-    if (existing) {
-      if (existing.owner_id && req.user?.id && existing.owner_id !== req.user.id) {
-        const member = db
-          .prepare("SELECT role FROM trip_members WHERE trip_id = ? AND (user_id = ? OR LOWER(email) = ?) AND role IN ('owner','editor')")
-          .get(id, req.user.id, req.user.email.toLowerCase());
-        if (!member) {
-          return res.status(403).json({ success: false, error: { code: 'FORBIDDEN', message: 'You do not have edit access to this trip.' } });
-        }
-      }
-      db.prepare('UPDATE trips SET title = ?, trip_json = ?, updated_at = ? WHERE id = ?').run(
-        newTrip.title,
-        JSON.stringify(newTrip),
-        now,
-        id
-      );
-    } else {
-      db.prepare(
-        'INSERT INTO trips (id, owner_id, title, is_shared, share_code, trip_json, created_at, updated_at) VALUES (?, ?, ?, 0, NULL, ?, ?, ?)'
-      ).run(id, req.user?.id ?? null, newTrip.title, JSON.stringify(newTrip), newTrip.createdAt, now);
-    }
+    db.prepare(
+      'INSERT INTO trips (id, owner_id, title, is_shared, share_code, trip_json, created_at, updated_at) VALUES (?, ?, ?, 0, NULL, ?, ?, ?)'
+    ).run(id, actor.ownerId, newTrip.title, JSON.stringify(newTrip), newTrip.createdAt, now);
 
     return res.json({ success: true, trip: newTrip });
   } catch (err: any) {
@@ -3469,34 +3519,53 @@ app.post('/api/saved-trips', optionalAuth, (req: AuthenticatedRequest, res: Resp
 });
 
 app.post('/api/saved-trips/:id/duplicate', optionalAuth, (req: AuthenticatedRequest, res: Response) => {
-  const row = db.prepare('SELECT trip_json FROM trips WHERE id = ?').get(req.params.id) as any;
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+  const actor = resolveTripActorOwner(req);
+  const row = db.prepare('SELECT owner_id, trip_json FROM trips WHERE id = ?').get(req.params.id) as any;
   if (!row) {
     return res.status(404).json({ success: false, error: 'Trip not found.' });
   }
+
+  let canAccess = row.owner_id === actor.ownerId;
+  if (!canAccess && actor.isAuthenticated && actor.userId) {
+    const member = db
+      .prepare('SELECT id FROM trip_members WHERE trip_id = ? AND (user_id = ? OR LOWER(email) = ?)')
+      .get(req.params.id, actor.userId, actor.userEmail);
+    canAccess = Boolean(member);
+  }
+  if (!canAccess) {
+    return res.status(403).json({ success: false, error: 'Access denied to this trip.' });
+  }
+
   const orig = JSON.parse(row.trip_json);
   const now = new Date().toISOString();
-  const copyId = `trip-${Date.now()}`;
+  const copyId = `trip_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
   const copy = {
     ...orig,
     id: copyId,
     title: `${orig.title} (Copy)`,
-    ownerId: req.user?.id ?? null,
+    ownerId: actor.ownerId,
     createdAt: now,
     updatedAt: now,
   };
   db.prepare(
     'INSERT INTO trips (id, owner_id, title, is_shared, share_code, trip_json, created_at, updated_at) VALUES (?, ?, ?, 0, NULL, ?, ?, ?)'
-  ).run(copyId, req.user?.id ?? null, copy.title, JSON.stringify(copy), now, now);
+  ).run(copyId, actor.ownerId, copy.title, JSON.stringify(copy), now, now);
   return res.status(201).json({ success: true, trip: copy });
 });
 
 app.delete('/api/saved-trips/:id', optionalAuth, (req: AuthenticatedRequest, res: Response) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
   const { id } = req.params;
+  const actor = resolveTripActorOwner(req);
   const existing = db.prepare('SELECT owner_id FROM trips WHERE id = ?').get(id) as any;
-  if (existing && existing.owner_id && (!req.user || existing.owner_id !== req.user.id)) {
+  if (!existing) {
+    return res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'Trip not found.' } });
+  }
+  if (existing.owner_id !== actor.ownerId) {
     return res.status(403).json({ success: false, error: { code: 'FORBIDDEN', message: 'Only the trip owner can delete this trip.' } });
   }
-  db.prepare('DELETE FROM trips WHERE id = ?').run(id);
+  db.prepare('DELETE FROM trips WHERE id = ? AND owner_id = ?').run(id, actor.ownerId);
   savedTrips = savedTrips.filter((t) => t.id !== id);
   return res.json({ success: true, message: 'Trip deleted.' });
 });

@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import { WorldRegion, ALL_REGIONS } from '../data/destinations';
 import { Heart, Search, ArrowRight, Loader2 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { scopedStorageKey } from '../utils/userSession';
 
 export interface DestinationShowcaseProps {
   onSelectRegion: (region: WorldRegion) => void;
@@ -87,7 +88,7 @@ export const DestinationShowcase: React.FC<DestinationShowcaseProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [favorites, setFavorites] = useState<string[]>(() => {
     try {
-      const saved = localStorage.getItem('travelmate_favorite_regions');
+      const saved = localStorage.getItem(scopedStorageKey('travelmate_favorite_regions'));
       return saved ? JSON.parse(saved) : ['goa', 'paris', 'jaipur'];
     } catch {
       return ['goa', 'paris', 'jaipur'];
@@ -100,7 +101,7 @@ export const DestinationShowcase: React.FC<DestinationShowcaseProps> = ({
     e.stopPropagation();
     setFavorites((prev) => {
       const updated = prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id];
-      localStorage.setItem('travelmate_favorite_regions', JSON.stringify(updated));
+      localStorage.setItem(scopedStorageKey('travelmate_favorite_regions'), JSON.stringify(updated));
       return updated;
     });
   };

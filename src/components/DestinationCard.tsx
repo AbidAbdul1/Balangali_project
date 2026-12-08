@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Destination, ScoredDestination } from '../types/travel';
 import { useLanguage } from '../context/LanguageContext';
 import { getDestinationImageUrl, CATEGORY_FALLBACK_IMAGES } from '../utils/destinationImages';
+import { scopedStorageKey } from '../utils/userSession';
 import {
   MapPin,
   Clock,
@@ -38,7 +39,7 @@ export const DestinationCard: React.FC<DestinationCardProps> = ({
   const [imgSrc, setImgSrc] = useState<string>(() => getDestinationImageUrl(destination));
   const [isFavorite, setIsFavorite] = useState<boolean>(() => {
     try {
-      const saved = localStorage.getItem('travelmate_favorite_spots');
+      const saved = localStorage.getItem(scopedStorageKey('travelmate_favorite_spots'));
       const ids: string[] = saved ? JSON.parse(saved) : [];
       return ids.includes(destination.id);
     } catch {
@@ -55,10 +56,11 @@ export const DestinationCard: React.FC<DestinationCardProps> = ({
     setIsFavorite((prev) => {
       const next = !prev;
       try {
-        const saved = localStorage.getItem('travelmate_favorite_spots');
+        const key = scopedStorageKey('travelmate_favorite_spots');
+        const saved = localStorage.getItem(key);
         const ids: string[] = saved ? JSON.parse(saved) : [];
         const updated = next ? [...new Set([...ids, destination.id])] : ids.filter((id) => id !== destination.id);
-        localStorage.setItem('travelmate_favorite_spots', JSON.stringify(updated));
+        localStorage.setItem(key, JSON.stringify(updated));
       } catch {
         // ignore storage errors
       }

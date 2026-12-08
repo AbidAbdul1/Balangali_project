@@ -7,6 +7,7 @@ import {
   flushOfflineSyncQueue,
   OfflineTripRecord,
 } from '../utils/offlineStorage';
+import { getAuthFetchHeaders, getActiveUserScope } from '../utils/userSession';
 import {
   Shield,
   FileText,
@@ -69,8 +70,17 @@ export const TravelVaultPanel: React.FC<TravelVaultPanelProps> = ({
   const [countryQuery, setCountryQuery] = useState(destinationCountryHint);
 
   const loadSessionAndData = async () => {
+    let resolvedUserId: string | null = currentUser?.id || null;
     try {
-      const [meRes, gRes] = await Promise.all([fetch('/api/auth/me'), fetch('/api/auth/google/status')]);
+      const fetchOpts: RequestInit = {
+        credentials: 'include',
+        cache: 'no-store',
+        headers: getAuthFetchHeaders(),
+      };
+      const [meRes, gRes] = await Promise.all([
+        fetch('/api/auth/me', fetchOpts),
+        fetch('/api/auth/google/status'),
+      ]);
       if (gRes.ok) {
         const g = await gRes.json();
         setGoogleOAuthEnabled(Boolean(g.enabled));
@@ -78,8 +88,9 @@ export const TravelVaultPanel: React.FC<TravelVaultPanelProps> = ({
       if (meRes.ok) {
         const me = await meRes.json();
         setUser(me.user || null);
+        resolvedUserId = me.user?.id || null;
         if (me.user) {
-          const docRes = await fetch('/api/documents');
+          const docRes = await fetch('/api/documents', fetchOpts);
           if (docRes.ok) {
             const d = await docRes.json();
             setDocuments(d.documents || []);
@@ -88,7 +99,7 @@ export const TravelVaultPanel: React.FC<TravelVaultPanelProps> = ({
           setDocuments([]);
         }
       }
-      const remRes = await fetch('/api/reminders');
+      const remRes = await fetch('/api/reminders', fetchOpts);
       if (remRes.ok) {
         const r = await remRes.json();
         setReminders(r.reminders || []);
@@ -96,7 +107,7 @@ export const TravelVaultPanel: React.FC<TravelVaultPanelProps> = ({
     } catch {
       // Offline mode
     }
-    const off = await getOfflineTrips();
+    const off = await getOfflineTrips(getActiveUserScope(resolvedUserId));
     setOfflineTrips(off);
   };
 
@@ -212,7 +223,9 @@ export const TravelVaultPanel: React.FC<TravelVaultPanelProps> = ({
 
     const res = await fetch('/api/documents', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      cache: 'no-store',
+      headers: getAuthFetchHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({
         tripId: itinerary?.id,
         title: docTitle.trim(),
@@ -239,14 +252,16 @@ export const TravelVaultPanel: React.FC<TravelVaultPanelProps> = ({
 
   const handleDownloadOffline = async () => {
     if (!itinerary) return;
+    const scope = getActiveUserScope(currentUser?.id || user?.id || null);
     await saveTripOffline(itinerary, {
+      ownerScope: scope,
       emergencyContacts: countryInfo?.info?.emergency
         ? `Police: ${countryInfo.info.emergency.police}, Ambulance: ${countryInfo.info.emergency.ambulance}`
         : undefined,
     });
-    const off = await getOfflineTrips();
+    const off = await getOfflineTrips(scope);
     setOfflineTrips(off);
-    onNotify(`Saved "${itinerary.title}" to offline vault.`);
+    onNotify(`Saved "${itinerary.title}" to your private offline vault.`);
   };
 
   const handleAddReminder = async (e: React.FormEvent) => {
@@ -254,7 +269,9 @@ export const TravelVaultPanel: React.FC<TravelVaultPanelProps> = ({
     if (!reminderTitle.trim()) return;
     const res = await fetch('/api/reminders', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      cache: 'no-store',
+      headers: getAuthFetchHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({ tripId: itinerary?.id, title: reminderTitle.trim(), dueDate: reminderDate }),
     });
     if (res.ok) {
@@ -489,7 +506,11 @@ export const TravelVaultPanel: React.FC<TravelVaultPanelProps> = ({
                     <button
                       type="button"
                       onClick={async () => {
-                        await fetch(`/api/documents/${d.id}`, { method: 'DELETE' });
+                        await fetch(`/api/documents/${d.id}`, {
+                          method: 'DELETE',
+                          credentials: 'include',
+                          headers: getAuthFetchHeaders(),
+                        });
                         loadSessionAndData();
                       }}
                       className="text-slate-400 hover:text-rose-600 p-1"
@@ -588,7 +609,8 @@ export const TravelVaultPanel: React.FC<TravelVaultPanelProps> = ({
                       onClick={async () => {
                         await fetch(`/api/reminders/${r.id}`, {
                           method: 'PATCH',
-                          headers: { 'Content-Type': 'application/json' },
+                          credentials: 'include',
+                          headers: getAuthFetchHeaders({ 'Content-Type': 'application/json' }),
                           body: JSON.stringify({ completed: !r.completed }),
                         });
                         loadSessionAndData();
@@ -605,7 +627,11 @@ export const TravelVaultPanel: React.FC<TravelVaultPanelProps> = ({
                     <button
                       type="button"
                       onClick={async () => {
-                        await fetch(`/api/reminders/${r.id}`, { method: 'DELETE' });
+                        await fetch(`/api/reminders/${r.id}`, {
+                          method: 'DELETE',
+                          credentials: 'include',
+                          headers: getAuthFetchHeaders(),
+                        });
                         loadSessionAndData();
                       }}
                       className="text-slate-400 hover:text-rose-600 p-1"

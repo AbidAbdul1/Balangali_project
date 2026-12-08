@@ -8,6 +8,20 @@ import { requireAuth, optionalAuth, AuthenticatedRequest } from './authRoutes.ts
 
 export const companionDocsRouter = Router();
 
+// Prevent cross-user caching of private documents and reminders
+companionDocsRouter.use(['/documents', '/reminders'], (_req: Request, res: Response, next) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+  res.setHeader('Pragma', 'no-cache');
+  next();
+});
+
+function resolveReminderOwner(req: AuthenticatedRequest): string {
+  if (req.user?.id) return req.user.id;
+  const rawGuest = String(req.headers['x-guest-id'] || '').trim();
+  const safeGuest = /^[a-zA-Z0-9_-]{6,64}$/.test(rawGuest) ? rawGuest : 'anonymous';
+  return `guest:${safeGuest}`;
+}
+
 const ALLOWED_MIME_TYPES = new Set([
   'application/pdf',
   'image/png',
@@ -122,10 +136,10 @@ companionDocsRouter.delete('/documents/:docId', requireAuth, (req: Authenticated
   return res.json({ success: true });
 });
 
-// Travel Reminders
+// Travel Reminders (Strictly Isolated per User or Guest Session)
 companionDocsRouter.get('/reminders', optionalAuth, (req: AuthenticatedRequest, res: Response) => {
-  const userId = req.user?.id || 'guest';
-  const rows = db.prepare('SELECT * FROM reminders WHERE user_id = ? OR user_id IS NULL ORDER BY created_at DESC').all(userId) as any[];
+  const ownerId = resolveReminderOwner(req);
+  const rows = db.prepare('SELECT * FROM reminders WHERE user_id = ? ORDER BY created_at DESC').all(ownerId) as any[];
   return res.json({
     success: true,
     reminders: rows.map((r) => ({
@@ -148,11 +162,11 @@ companionDocsRouter.post('/reminders', optionalAuth, (req: AuthenticatedRequest,
   const createdAt = new Date().toISOString();
   const dueDate = String(req.body?.dueDate || '');
   const tripId = req.body?.tripId ? String(req.body.tripId) : null;
-  const userId = req.user?.id || 'guest';
+  const ownerId = resolveReminderOwner(req);
 
   db.prepare(
     'INSERT INTO reminders (id, trip_id, user_id, title, due_date, completed, created_at) VALUES (?, ?, ?, ?, ?, 0, ?)'
-  ).run(id, tripId, userId, title, dueDate, createdAt);
+  ).run(id, tripId, ownerId, title, dueDate, createdAt);
 
   return res.status(201).json({
     success: true,
@@ -160,14 +174,24 @@ companionDocsRouter.post('/reminders', optionalAuth, (req: AuthenticatedRequest,
   });
 });
 
-companionDocsRouter.patch('/reminders/:id', (req: Request, res: Response) => {
+companionDocsRouter.patch('/reminders/:id', optionalAuth, (req: AuthenticatedRequest, res: Response) => {
+  const ownerId = resolveReminderOwner(req);
   const completed = req.body?.completed ? 1 : 0;
-  db.prepare('UPDATE reminders SET completed = ? WHERE id = ?').run(completed, req.params.id);
+  const result = db
+    .prepare('UPDATE reminders SET completed = ? WHERE id = ? AND user_id = ?')
+    .run(completed, req.params.id, ownerId);
+  if (result.changes === 0) {
+    return res.status(404).json({ success: false, error: 'Reminder not found or access denied.' });
+  }
   return res.json({ success: true });
 });
 
-companionDocsRouter.delete('/reminders/:id', (req: Request, res: Response) => {
-  db.prepare('DELETE FROM reminders WHERE id = ?').run(req.params.id);
+companionDocsRouter.delete('/reminders/:id', optionalAuth, (req: AuthenticatedRequest, res: Response) => {
+  const ownerId = resolveReminderOwner(req);
+  const result = db.prepare('DELETE FROM reminders WHERE id = ? AND user_id = ?').run(req.params.id, ownerId);
+  if (result.changes === 0) {
+    return res.status(404).json({ success: false, error: 'Reminder not found or access denied.' });
+  }
   return res.json({ success: true });
 });
 

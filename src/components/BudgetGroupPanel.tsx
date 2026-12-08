@@ -27,6 +27,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { getAuthFetchHeaders, scopedStorageKey } from '../utils/userSession';
 
 const EXPENSE_CATEGORIES: ExpenseCategory[] = [
   'Flights',
@@ -52,15 +53,20 @@ export interface BudgetGroupPanelProps {
 
 const ACTIVE_ROOM_STORAGE_KEY = 'travelmate_active_room_id';
 
+function getRoomStorageKey(): string {
+  return scopedStorageKey(ACTIVE_ROOM_STORAGE_KEY);
+}
+
 function getOrCreateSessionRoomId(itineraryId?: string): string {
   if (itineraryId && itineraryId !== 'trip-pilot-vijayawada-classic' && itineraryId !== 'itinerary-user') {
     return itineraryId;
   }
   try {
-    const saved = localStorage.getItem(ACTIVE_ROOM_STORAGE_KEY);
+    const key = getRoomStorageKey();
+    const saved = localStorage.getItem(key);
     if (saved && saved.trim()) return saved.trim();
     const fresh = `room_${Math.random().toString(36).slice(2, 10)}`;
-    localStorage.setItem(ACTIVE_ROOM_STORAGE_KEY, fresh);
+    localStorage.setItem(key, fresh);
     return fresh;
   } catch {
     return itineraryId || `room_${Date.now().toString(36)}`;
@@ -68,14 +74,7 @@ function getOrCreateSessionRoomId(itineraryId?: string): string {
 }
 
 function getAuthHeaders(extra: Record<string, string> = {}): Record<string, string> {
-  const headers: Record<string, string> = { ...extra };
-  try {
-    const token = localStorage.getItem('travelmate_auth_token');
-    if (token) headers['Authorization'] = `Bearer ${token}`;
-  } catch {
-    // ignore storage access issues
-  }
-  return headers;
+  return getAuthFetchHeaders(extra);
 }
 
 export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
@@ -99,7 +98,7 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
     ) {
       setActiveTripId(itinerary.id);
       try {
-        localStorage.setItem(ACTIVE_ROOM_STORAGE_KEY, itinerary.id);
+        localStorage.setItem(getRoomStorageKey(), itinerary.id);
       } catch {}
     }
   }, [itinerary?.id]);
@@ -237,7 +236,7 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
     const freshId = `room_${Math.random().toString(36).slice(2, 10)}`;
     lastMemberSigRef.current = '';
     try {
-      localStorage.setItem(ACTIVE_ROOM_STORAGE_KEY, freshId);
+      localStorage.setItem(getRoomStorageKey(), freshId);
     } catch {}
     setActiveTripId(freshId);
     onNotify('Created a brand-new private Trip Room!');
@@ -373,7 +372,7 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
         if (data.tripId) {
           lastMemberSigRef.current = '';
           try {
-            localStorage.setItem(ACTIVE_ROOM_STORAGE_KEY, data.tripId);
+            localStorage.setItem(getRoomStorageKey(), data.tripId);
           } catch {}
           setActiveTripId(data.tripId);
           loadAll(data.tripId);

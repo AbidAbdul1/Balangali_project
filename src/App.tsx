@@ -34,6 +34,7 @@ const TravelVaultPanel = lazy(() =>
   import('./components/TravelVaultPanel').then((m) => ({ default: m.TravelVaultPanel }))
 );
 import { detectUserLocation } from './utils/locationService';
+import { getAuthFetchHeaders, setAuthToken, setActiveUserId } from './utils/userSession';
 import { useLanguage } from './context/LanguageContext';
 import {
   PILOT_DESTINATIONS,
@@ -175,23 +176,58 @@ export default function App() {
     setIsAuthModalOpen(true);
   };
 
+  const clearSwUserDataCache = () => {
+    if (typeof navigator !== 'undefined' && navigator.serviceWorker?.controller) {
+      navigator.serviceWorker.controller.postMessage({ type: 'CLEAR_USER_DATA_CACHE' });
+    }
+  };
+
   const handleAuthSuccess = (user: AuthUser, token: string) => {
-    try {
-      if (token) localStorage.setItem('travelmate_auth_token', token);
-    } catch {}
+    if (token) setAuthToken(token);
+    setActiveUserId(user.id);
+    clearSwUserDataCache();
     setCurrentUser(user);
     setIsAuthModalOpen(false);
-    showToast(`Welcome back, ${user.name}!`);
+    setSavedTrips([]);
+    fetchSavedTrips();
+    showToast(`Welcome back, ${user.name}! Your personal workspace is loaded.`);
   };
 
   const handleLogout = async () => {
     try {
-      await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
-      localStorage.removeItem('travelmate_auth_token');
+      await fetch('/api/auth/logout', {
+        method: 'POST',
+        credentials: 'include',
+        headers: getAuthFetchHeaders(),
+      });
     } catch {
       // ignore
     }
+    setAuthToken(null);
+    setActiveUserId(null);
+    clearSwUserDataCache();
     setCurrentUser(null);
+    setSavedTrips([]);
+    setItinerary({
+      id: `itinerary-user`,
+      title: 'Custom Travel Itinerary',
+      startingLocation: preferences.startingLocation,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      totalDestinations: 0,
+      totalEstimatedBudgetINR: 0,
+      days: [
+        {
+          dayNumber: 1,
+          date: 'Day 1',
+          totalDistanceKm: 0,
+          totalDurationMin: 0,
+          items: [],
+        },
+      ],
+    });
+    setCostEstimation(null);
+    fetchSavedTrips();
     showToast('Signed out successfully.');
   };
 
@@ -206,25 +242,27 @@ export default function App() {
       window.history.replaceState({}, '', nextUrl);
     }
 
-    const token = (() => {
-      try { return localStorage.getItem('travelmate_auth_token'); } catch { return null; }
-    })();
-
     fetch('/api/auth/me', {
       credentials: 'include',
       cache: 'no-store',
-      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      headers: getAuthFetchHeaders(),
     })
       .then((res) => res.json())
       .then((data) => {
         if (data.success && data.authenticated && data.user) {
+          setActiveUserId(data.user.id);
           setCurrentUser(data.user);
           if (fromGoogle) {
             showToast(`Signed in with Google as ${data.user.name}!`);
           }
+        } else {
+          setActiveUserId(null);
         }
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        fetchSavedTrips();
+      });
     detectUserLocation()
       .then((loc) => {
         setPreferences((prev) => ({
@@ -269,7 +307,11 @@ export default function App() {
 
   const fetchSavedTrips = async () => {
     try {
-      const resp = await fetch('/api/saved-trips');
+      const resp = await fetch('/api/saved-trips', {
+        credentials: 'include',
+        cache: 'no-store',
+        headers: getAuthFetchHeaders(),
+      });
       const data = await resp.json();
       if (resp.ok && data.success) {
         setSavedTrips(data.trips);
@@ -855,20 +897,27 @@ export default function App() {
     }
   };
 
-  // Save Trip to In-Memory / Local Storage
+  // Save Trip strictly under the active user (or isolated guest session)
   const handleSaveItinerary = async () => {
     if (!itinerary) return;
     setIsSavingTrip(true);
     try {
       const resp = await fetch('/api/saved-trips', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        cache: 'no-store',
+        headers: getAuthFetchHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify(itinerary),
       });
       const data = await resp.json();
       if (resp.ok && data.success) {
-        showToast(t('savedSuccessfully', 'Trip saved successfully!'));
+        if (data.trip?.id && data.trip.id !== itinerary.id) {
+          setItinerary(data.trip);
+        }
+        showToast(t('savedSuccessfully', 'Trip saved to your private account!'));
         fetchSavedTrips();
+      } else {
+        showToast(data.error?.message || 'Unable to save trip.');
       }
     } catch (err) {
       console.error('Save trip error:', err);
@@ -879,7 +928,12 @@ export default function App() {
 
   const handleDeleteSavedTrip = async (tripId: string) => {
     try {
-      const resp = await fetch(`/api/saved-trips/${tripId}`, { method: 'DELETE' });
+      const resp = await fetch(`/api/saved-trips/${encodeURIComponent(tripId)}`, {
+        method: 'DELETE',
+        credentials: 'include',
+        cache: 'no-store',
+        headers: getAuthFetchHeaders(),
+      });
       if (resp.ok) {
         showToast('Trip removed from saved archive.');
         fetchSavedTrips();
@@ -982,6 +1036,7 @@ export default function App() {
           <div className="space-y-6">
             {!selectedRegion ? (
               <DestinationShowcase
+                key={currentUser?.id || 'guest'}
                 onSelectRegion={handleSelectDestinationRegion}
                 onSearchCustomCity={handleGeminiSearch}
                 isSearching={isAiSearching}
@@ -1594,6 +1649,7 @@ export default function App() {
         {activeTab === 'budget' && (
           <Suspense fallback={<div className="p-10 text-center text-xs text-slate-500">Loading Budget &amp; Group Manager...</div>}>
             <BudgetGroupPanel
+              key={currentUser?.id || 'guest'}
               itinerary={itinerary}
               travelersCount={travelersCount}
               customBudgetAmount={preferences.customBudgetAmount}
@@ -1615,6 +1671,7 @@ export default function App() {
         {activeTab === 'vault' && (
           <Suspense fallback={<div className="p-10 text-center text-xs text-slate-500">Loading Travel Vault...</div>}>
             <TravelVaultPanel
+              key={currentUser?.id || 'guest'}
               itinerary={itinerary}
               destinationCountryHint={selectedRegion?.country || 'India'}
               onLoadOfflineTrip={(trip) => {

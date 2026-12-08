@@ -88,6 +88,8 @@ self.addEventListener('message', (event) => {
     self.skipWaiting();
   } else if (data.type === 'CLEAR_TILE_CACHE') {
     event.waitUntil(caches.delete(TILE_CACHE));
+  } else if (data.type === 'CLEAR_USER_DATA_CACHE') {
+    event.waitUntil(caches.delete(DATA_CACHE));
   }
 });
 
