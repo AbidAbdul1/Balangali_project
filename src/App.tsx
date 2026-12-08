@@ -49,6 +49,8 @@ import {
   WeatherData,
   RouteCalculationResult,
   TrafficPredictionResult,
+  RouteOptimizationFlag,
+  AlternativeRouteOption,
   ItineraryPlan,
   CostEstimationBreakdown,
   AuthUser,
@@ -115,6 +117,10 @@ export default function App() {
   // Route & Traffic State
   const [activeRoute, setActiveRoute] = useState<RouteCalculationResult | null>(null);
   const [selectedRouteMode, setSelectedRouteMode] = useState<string>('driving');
+  const [routeOptimizationFlags, setRouteOptimizationFlags] = useState<RouteOptimizationFlag[]>([
+    'avoid_heavy_traffic',
+    'auto_reroute',
+  ]);
   const [isRouteLoading, setIsRouteLoading] = useState(false);
   const [trafficPrediction, setTrafficPrediction] = useState<TrafficPredictionResult | null>(null);
   const [isTrafficLoading, setIsTrafficLoading] = useState(false);
@@ -591,16 +597,21 @@ export default function App() {
     }
   };
 
-  // Calculate Route
+  // Calculate Route (with Traffic Optimization Flags & Heavy-Traffic Rerouting)
   const handleCalculateRoute = async (
     dest: Destination,
     customOrigin?: { latitude: number; longitude: number; name: string },
-    modeOverride?: string
+    modeOverride?: string,
+    flagsOverride?: RouteOptimizationFlag[],
+    preferredRouteId?: string,
+    departureTimeOverride?: string
   ) => {
     setIsRouteLoading(true);
     setSelectedDestination(dest);
     const originToUse = customOrigin || preferences.startingLocation;
     const modeToUse = modeOverride || selectedRouteMode || preferences.travelMode || 'driving';
+    const flagsToUse = flagsOverride || routeOptimizationFlags;
+    const depTimeToUse = departureTimeOverride || preferences.departureTime;
     try {
       const resp = await fetch('/api/routes', {
         method: 'POST',
@@ -608,23 +619,71 @@ export default function App() {
         body: JSON.stringify({
           origin: originToUse,
           destination: dest,
-          departureTime: preferences.departureTime,
+          departureTime: depTimeToUse,
           dayOfWeek: new Date().toLocaleDateString('en-US', { weekday: 'long' }),
           travelMode: modeToUse,
+          optimizationFlags: flagsToUse,
+          preferredRouteId,
         }),
       });
 
       const data = await resp.json();
       if (resp.ok && data.success) {
         setActiveRoute(data);
-        showToast(`Route (${modeToUse}): ${data.distanceKm} km (~${data.trafficAdjustedDurationMin} mins)`);
-        fetchTrafficPrediction(dest.id, preferences.departureTime, dest.name);
+        if (data.autoRerouted && data.rerouteSummary) {
+          showToast(`⚡ ${data.rerouteSummary}`);
+        } else {
+          showToast(`Route (${modeToUse}): ${data.distanceKm} km (~${data.trafficAdjustedDurationMin} mins)`);
+        }
+        fetchTrafficPrediction(dest.id, depTimeToUse, dest.name);
       }
     } catch (err) {
       console.error('Route error:', err);
     } finally {
       setIsRouteLoading(false);
     }
+  };
+
+  const handleToggleOptimizationFlag = (flag: RouteOptimizationFlag) => {
+    const nextFlags = routeOptimizationFlags.includes(flag)
+      ? routeOptimizationFlags.filter((f) => f !== flag)
+      : [...routeOptimizationFlags, flag];
+    setRouteOptimizationFlags(nextFlags);
+
+    const target = selectedDestination || destinations[0];
+    if (target) {
+      handleCalculateRoute(target, undefined, undefined, nextFlags);
+    }
+  };
+
+  const handleSelectAlternativeRoute = (option: AlternativeRouteOption) => {
+    setActiveRoute((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        activeRouteVariantId: option.id,
+        distanceKm: option.distanceKm,
+        trafficAdjustedDurationMin: option.durationMin,
+        trafficDelayMin: option.trafficDelayMin,
+        trafficCongestionLevel: option.congestionLevel,
+        routeGeometry: option.routeGeometry,
+        autoRerouted: false,
+        rerouteSummary: `Switched to ${option.name} (${option.distanceKm} km · ~${option.durationMin} min).`,
+        trafficFlags: [
+          {
+            id: `MANUAL_${option.id.toUpperCase()}`,
+            label: option.tag,
+            severity: option.timeSavedMin > 0 || option.congestionLevel === 'Low' ? 'optimized' : 'info',
+            description: option.reason,
+          },
+        ],
+      };
+    });
+    showToast(
+      `🛣️ Switched to ${option.name} (${option.distanceKm} km · ~${option.durationMin} min${
+        option.timeSavedMin > 0 ? `, saved ${option.timeSavedMin}m` : ''
+      })`
+    );
   };
 
   // Step 3: Add Destination to Itinerary Plan & Trigger Real-Time Cost Estimation
@@ -1063,13 +1122,18 @@ export default function App() {
                   {activeRoute && (
                     <div className="bg-slate-50/80 rounded-2xl border border-slate-200/90 p-3.5 space-y-2 text-xs">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div>
+                        <div className="flex flex-wrap items-center gap-2">
                           <span className="font-bold text-slate-900">
                             {activeRoute.distanceKm} km · ~{activeRoute.trafficAdjustedDurationMin} mins
                           </span>
                           {activeRoute.trafficDelayMin > 0 && (
-                            <span className="ml-2 text-amber-700 font-semibold">
+                            <span className="text-amber-700 font-semibold">
                               (+{activeRoute.trafficDelayMin}m traffic)
+                            </span>
+                          )}
+                          {activeRoute.autoRerouted && (
+                            <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-[10px]">
+                              ⚡ Auto-Rerouted Bypass
                             </span>
                           )}
                         </div>
@@ -1077,6 +1141,11 @@ export default function App() {
                           {activeRoute.estimatedCostLabel || `Est. ₹${activeRoute.estimatedCostINR || 0}`}
                         </span>
                       </div>
+                      {activeRoute.rerouteSummary && (
+                        <div className="text-[11px] font-medium text-indigo-800 bg-indigo-50/70 border border-indigo-200/70 rounded-xl px-2.5 py-1.5">
+                          {activeRoute.rerouteSummary}
+                        </div>
+                      )}
                       <div className="text-[11px] text-slate-400 font-mono">
                         Source: {activeRoute.routingSource} · {activeRoute.trafficSource}
                       </div>
@@ -1100,14 +1169,19 @@ export default function App() {
                   )}
                 </div>
 
-                {/* Machine Learning Traffic Prediction Module */}
+                {/* Machine Learning Traffic Prediction & Smart Rerouting Module */}
                 <TrafficPredictionCard
                   prediction={trafficPrediction}
                   isLoading={isTrafficLoading}
+                  activeRoute={activeRoute}
+                  optimizationFlags={routeOptimizationFlags}
+                  onToggleOptimizationFlag={handleToggleOptimizationFlag}
+                  onSelectAlternativeRoute={handleSelectAlternativeRoute}
                   onDepartureTimeChange={(time) => {
                     setPreferences((prev) => ({ ...prev, departureTime: time }));
-                    if (selectedDestination) {
-                      fetchTrafficPrediction(selectedDestination.id, time);
+                    const target = selectedDestination || destinations[0];
+                    if (target) {
+                      handleCalculateRoute(target, undefined, undefined, undefined, undefined, time);
                     }
                   }}
                 />
@@ -1475,10 +1549,15 @@ export default function App() {
                 <TrafficPredictionCard
                   prediction={trafficPrediction}
                   isLoading={isTrafficLoading}
+                  activeRoute={activeRoute}
+                  optimizationFlags={routeOptimizationFlags}
+                  onToggleOptimizationFlag={handleToggleOptimizationFlag}
+                  onSelectAlternativeRoute={handleSelectAlternativeRoute}
                   onDepartureTimeChange={(time) => {
                     setPreferences((prev) => ({ ...prev, departureTime: time }));
-                    if (selectedDestination) {
-                      fetchTrafficPrediction(selectedDestination.id, time);
+                    const target = selectedDestination || destinations[0];
+                    if (target) {
+                      handleCalculateRoute(target, undefined, undefined, undefined, undefined, time);
                     }
                   }}
                 />

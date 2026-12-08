@@ -127,6 +127,34 @@ export interface RouteStep {
   durationSeconds: number;
 }
 
+export type RouteOptimizationFlag =
+  | 'avoid_heavy_traffic'
+  | 'auto_reroute'
+  | 'fastest'
+  | 'eco_shortest'
+  | 'scenic_bypass'
+  | 'avoid_tolls';
+
+export interface TrafficAlertFlag {
+  id: string;
+  label: string;
+  severity: 'info' | 'warning' | 'critical' | 'optimized';
+  description: string;
+}
+
+export interface AlternativeRouteOption {
+  id: string;
+  name: string;
+  tag: string;
+  distanceKm: number;
+  durationMin: number;
+  trafficDelayMin: number;
+  congestionLevel: 'Low' | 'Moderate' | 'Heavy' | 'Severe';
+  timeSavedMin: number;
+  routeGeometry: [number, number][];
+  reason: string;
+}
+
 export interface RouteCalculationResult {
   origin: { name: string; latitude: number; longitude: number };
   destination: { name: string; latitude: number; longitude: number };
@@ -144,6 +172,12 @@ export interface RouteCalculationResult {
   estimatedCostINR?: number;
   estimatedCostLabel?: string;
   platformLinks?: Array<{ label: string; url: string; note?: string }>;
+  optimizationFlags?: RouteOptimizationFlag[];
+  trafficFlags?: TrafficAlertFlag[];
+  autoRerouted?: boolean;
+  rerouteSummary?: string;
+  activeRouteVariantId?: string;
+  alternativeRoutes?: AlternativeRouteOption[];
 }
 
 export interface TrafficPredictionResult {
@@ -158,6 +192,16 @@ export interface TrafficPredictionResult {
   dataCategory: 'Prediction' | 'Historical Estimate' | 'Live Observation';
   modelVersion: string;
   timestamp: string;
+  optimizationFlags?: TrafficAlertFlag[];
+  rerouteRecommended?: boolean;
+  recommendedAction?: string;
+  bestDepartureSlot?: {
+    hour: string;
+    time24: string;
+    speedKmh: number;
+    congestionLevel: string;
+    minutesSaved: number;
+  };
   evaluationMetrics: {
     maeMinutes: number;
     rmseMinutes: number;

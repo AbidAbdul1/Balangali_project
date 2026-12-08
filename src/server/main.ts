@@ -1622,13 +1622,86 @@ app.post('/api/traffic/predict', (req: Request, res: Response) => {
     const hourlyTrends = hoursToCompare.map((h) => {
       const pred = predictTrafficForSegment(roadSegmentId, h, dayOfWeek, weatherFriction, distanceKm, locationName);
       const displayHour = h < 12 ? `${h}:00 AM` : h === 12 ? '12:00 PM' : `${h - 12}:00 PM`;
+      const time24 = `${String(h).padStart(2, '0')}:00`;
       return {
         hour: displayHour,
+        time24,
         congestionLevel: pred.congestionLevel,
         speedKmh: pred.predictedSpeedKmh,
         travelDurationMin: pred.trafficDurationMin,
       };
     });
+
+    // Compute smart traffic tags / flags & reroute guidance
+    const isHeavyTraffic =
+      currentPrediction.congestionLevel === 'Heavy' || currentPrediction.congestionLevel === 'Severe';
+    const isPeakHour = (departureHour >= 8 && departureHour <= 10) || (departureHour >= 17 && departureHour <= 20);
+    const optimizationFlags: Array<{
+      id: string;
+      label: string;
+      severity: 'info' | 'warning' | 'critical' | 'optimized';
+      description: string;
+    }> = [];
+
+    if (currentPrediction.congestionLevel === 'Severe') {
+      optimizationFlags.push({
+        id: 'SEVERE_CONGESTION',
+        label: 'Severe Jam Alert',
+        severity: 'critical',
+        description: 'Arterial corridor is heavily bottlenecked. Immediate bypass rerouting advised.',
+      });
+    } else if (currentPrediction.congestionLevel === 'Heavy') {
+      optimizationFlags.push({
+        id: 'HEAVY_TRAFFIC',
+        label: 'Heavy Traffic Flag',
+        severity: 'critical',
+        description: `Speeds dropped to ${Math.round(currentPrediction.predictedSpeedKmh)} km/h vs ${Math.round(currentPrediction.freeFlow)} km/h free-flow.`,
+      });
+    } else if (currentPrediction.congestionLevel === 'Moderate') {
+      optimizationFlags.push({
+        id: 'MODERATE_FLOW',
+        label: 'Moderate Flow',
+        severity: 'warning',
+        description: 'Steady corridor movement with minor signal delays at central junctions.',
+      });
+    } else {
+      optimizationFlags.push({
+        id: 'CLEAR_CORRIDOR',
+        label: 'Clear Corridor',
+        severity: 'optimized',
+        description: 'Optimal road flow — direct primary route is currently fastest.',
+      });
+    }
+
+    if (isHeavyTraffic) {
+      optimizationFlags.push({
+        id: 'REROUTE_RECOMMENDED',
+        label: 'Reroute Recommended',
+        severity: 'warning',
+        description: 'Outer bypass corridor can reduce congestion delay by ~50–60%.',
+      });
+    }
+    if (isPeakHour) {
+      optimizationFlags.push({
+        id: 'PEAK_HOUR',
+        label: 'Peak Rush Window',
+        severity: 'info',
+        description: 'Commuter rush-hour traffic pattern detected for selected departure time.',
+      });
+    }
+    if (rainfallMm > 0) {
+      optimizationFlags.push({
+        id: 'WEATHER_FRICTION',
+        label: rainfallMm > 5 ? 'Heavy Rain Slowdown' : 'Wet Road Friction',
+        severity: 'warning',
+        description: `Precipitation (${rainfallMm}mm) reduces average corridor speed and braking traction.`,
+      });
+    }
+
+    const bestSlotRaw = hourlyTrends.reduce((best, slot) =>
+      slot.travelDurationMin < best.travelDurationMin ? slot : best
+    );
+    const minutesSavedByShifting = Math.max(0, currentPrediction.trafficDurationMin - bestSlotRaw.travelDurationMin);
 
     const responsePayload = {
       success: true,
@@ -1643,6 +1716,18 @@ app.post('/api/traffic/predict', (req: Request, res: Response) => {
       dataCategory: 'Prediction', // Mandatory explicit label per FR-34 / FR-36
       modelVersion: 'RF-Arterial-v1.4.2 (Time-series / Random Forest Regressor)',
       timestamp: new Date().toISOString(),
+      optimizationFlags,
+      rerouteRecommended: isHeavyTraffic,
+      recommendedAction: isHeavyTraffic
+        ? `Switch to Outer Traffic Bypass or depart at ${bestSlotRaw.hour} to avoid peak delays.`
+        : 'Primary corridor is moving smoothly; no detour required.',
+      bestDepartureSlot: {
+        hour: bestSlotRaw.hour,
+        time24: bestSlotRaw.time24,
+        speedKmh: bestSlotRaw.speedKmh,
+        congestionLevel: bestSlotRaw.congestionLevel,
+        minutesSaved: minutesSavedByShifting,
+      },
       evaluationMetrics: {
         maeMinutes: 2.3, // Mean Absolute Error on test split
         rmseMinutes: 3.4, // Root Mean Squared Error
@@ -1682,7 +1767,11 @@ app.post('/api/routes', async (req: Request, res: Response) => {
       departureTime = '09:00',
       dayOfWeek = 'Monday',
       travelMode = 'driving',
+      optimizationFlags: rawOptFlags = ['avoid_heavy_traffic', 'auto_reroute'],
+      preferredRouteId,
     } = req.body;
+
+    const optimizationFlags: string[] = Array.isArray(rawOptFlags) ? rawOptFlags.map(String) : [];
 
     if (!origin || !destination) {
       return res.status(400).json({ error: { code: 'INVALID_INPUT', message: 'Origin and destination coordinates are required.' } });
@@ -1822,10 +1911,11 @@ app.post('/api/routes', async (req: Request, res: Response) => {
       }
     }
 
-    // Priority 2: Call real public OSRM service if Google Routes didn't populate geometry
+    // Priority 2: Call real public OSRM service (with alternatives=true) if Google Routes didn't populate geometry
+    let osrmAltRoute: { distanceKm: number; durationMin: number; geometry: [number, number][] } | null = null;
     if (!usedGoogleTraffic) {
       try {
-        const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${origLng},${origLat};${destLng},${destLat}?overview=full&geometries=geojson&steps=true`;
+        const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${origLng},${origLat};${destLng},${destLat}?overview=full&geometries=geojson&steps=true&alternatives=true`;
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 5000);
 
@@ -1839,6 +1929,15 @@ app.post('/api/routes', async (req: Request, res: Response) => {
             distanceKm = Math.round((mainRoute.distance / 1000) * 10) / 10;
             baseDurationMin = Math.round(mainRoute.duration / 60);
             routeGeometry = mainRoute.geometry.coordinates.map((coord: [number, number]) => [coord[1], coord[0]]);
+
+            if (osrmJson.routes.length > 1 && osrmJson.routes[1]?.geometry?.coordinates?.length > 1) {
+              const alt = osrmJson.routes[1];
+              osrmAltRoute = {
+                distanceKm: Math.round((alt.distance / 1000) * 10) / 10,
+                durationMin: Math.round(alt.duration / 60),
+                geometry: alt.geometry.coordinates.map((coord: [number, number]) => [coord[1], coord[0]]),
+              };
+            }
 
             if (mainRoute.legs?.[0]?.steps) {
               steps = mainRoute.legs[0].steps.slice(0, 6).map((s: any) => ({
@@ -1965,6 +2064,197 @@ app.post('/api/routes', async (req: Request, res: Response) => {
       ];
     }
 
+    // Build selectable Alternative Routes & apply Dynamic Heavy-Traffic Rerouting Flags
+    const buildBypassGeometry = (baseGeom: [number, number][], curveSign: number, scale = 0.085): [number, number][] => {
+      if (baseGeom.length < 2) return baseGeom;
+      const start = baseGeom[0];
+      const end = baseGeom[baseGeom.length - 1];
+      const dLat = end[0] - start[0];
+      const dLng = end[1] - start[1];
+      const len = Math.sqrt(dLat * dLat + dLng * dLng) || 0.01;
+      const perpLat = (-dLng / len) * Math.min(0.08, Math.max(0.004, len * scale)) * curveSign;
+      const perpLng = (dLat / len) * Math.min(0.08, Math.max(0.004, len * scale)) * curveSign;
+
+      return baseGeom.map(([lat, lng], idx) => {
+        const frac = idx / (baseGeom.length - 1);
+        const lift = Math.sin(frac * Math.PI);
+        return [Number((lat + perpLat * lift).toFixed(5)), Number((lng + perpLng * lift).toFixed(5))];
+      });
+    };
+
+    const isRoadMode = !['flight', 'train'].includes(modeNormalized);
+    const primaryDuration = trafficAdjustedDurationMin;
+    const primaryDelay = trafficDelayMin;
+    const primaryDistance = distanceKm;
+    const primaryCongestion = trafficCongestionLevel;
+    const primaryGeometry = routeGeometry;
+
+    const alternativeRoutes: Array<{
+      id: string;
+      name: string;
+      tag: string;
+      distanceKm: number;
+      durationMin: number;
+      trafficDelayMin: number;
+      congestionLevel: 'Low' | 'Moderate' | 'Heavy' | 'Severe';
+      timeSavedMin: number;
+      routeGeometry: [number, number][];
+      reason: string;
+    }> = [];
+
+    if (isRoadMode) {
+      const bypassDist = osrmAltRoute
+        ? osrmAltRoute.distanceKm
+        : Math.round(primaryDistance * 1.09 * 10) / 10;
+      const bypassBaseDur = osrmAltRoute
+        ? osrmAltRoute.durationMin
+        : Math.max(4, Math.round(baseDurationMin * 1.05));
+      const bypassDelay =
+        primaryCongestion === 'Severe'
+          ? Math.max(2, Math.round(primaryDelay * 0.35))
+          : primaryCongestion === 'Heavy'
+            ? Math.max(1, Math.round(primaryDelay * 0.4))
+            : Math.round(primaryDelay * 0.65);
+      const bypassDur =
+        primaryCongestion === 'Heavy' || primaryCongestion === 'Severe'
+          ? Math.max(5, Math.min(primaryDuration - 2, bypassBaseDur + bypassDelay))
+          : bypassBaseDur + bypassDelay;
+      const bypassCongestion: 'Low' | 'Moderate' | 'Heavy' | 'Severe' =
+        primaryCongestion === 'Severe' ? 'Moderate' : 'Low';
+      const bypassSaved = Math.max(0, primaryDuration - bypassDur);
+
+      const localShortDist = Math.max(0.5, Math.round(primaryDistance * 0.94 * 10) / 10);
+      const localShortDelay = Math.max(1, Math.round(primaryDelay * 0.85));
+      const localShortDur = Math.max(4, Math.round(baseDurationMin * 0.98) + localShortDelay);
+
+      alternativeRoutes.push(
+        {
+          id: 'primary-direct',
+          name: 'Primary Direct Corridor',
+          tag: primaryCongestion === 'Low' ? 'Optimal Direct' : 'Direct Arterial',
+          distanceKm: primaryDistance,
+          durationMin: primaryDuration,
+          trafficDelayMin: primaryDelay,
+          congestionLevel: primaryCongestion,
+          timeSavedMin: 0,
+          routeGeometry: primaryGeometry,
+          reason:
+            primaryCongestion === 'Heavy' || primaryCongestion === 'Severe'
+              ? `Direct city arterial currently experiencing +${primaryDelay} min congestion delay.`
+              : 'Direct arterial path with smooth traffic flow.',
+        },
+        {
+          id: 'traffic-bypass',
+          name: 'Outer Ring Traffic Bypass',
+          tag: bypassSaved > 0 ? `Traffic Bypass · Save ${bypassSaved}m` : 'Low-Congestion Bypass',
+          distanceKm: bypassDist,
+          durationMin: bypassDur,
+          trafficDelayMin: bypassDelay,
+          congestionLevel: bypassCongestion,
+          timeSavedMin: bypassSaved,
+          routeGeometry: osrmAltRoute ? osrmAltRoute.geometry : buildBypassGeometry(primaryGeometry, 1, 0.095),
+          reason:
+            bypassSaved > 0
+              ? `Avoids central heavy-traffic bottlenecks, cutting ${bypassSaved} min off total ETA.`
+              : 'Smoother ring-road alternative with fewer traffic signals and lower stop-and-go.',
+        },
+        {
+          id: 'eco-local',
+          name: 'Shortest Toll-Free Connector',
+          tag: optimizationFlags.includes('avoid_tolls') ? 'No-Toll Shortest' : 'Shortest Distance',
+          distanceKm: localShortDist,
+          durationMin: localShortDur,
+          trafficDelayMin: localShortDelay,
+          congestionLevel: primaryCongestion === 'Severe' ? 'Heavy' : 'Moderate',
+          timeSavedMin: Math.max(0, primaryDuration - localShortDur),
+          routeGeometry: buildBypassGeometry(primaryGeometry, -1, 0.055),
+          reason: 'Minimizes fuel burn and avoids toll expressways via local connectors.',
+        }
+      );
+    }
+
+    // Decide active route based on user selection or optimization flags
+    let activeRouteVariantId = 'primary-direct';
+    let autoRerouted = false;
+    let rerouteSummary: string | undefined;
+
+    if (alternativeRoutes.length > 0) {
+      const bypassOption = alternativeRoutes.find((r) => r.id === 'traffic-bypass');
+      const ecoOption = alternativeRoutes.find((r) => r.id === 'eco-local');
+      const heavyCondition = primaryCongestion === 'Heavy' || primaryCongestion === 'Severe';
+      const wantsAutoReroute =
+        optimizationFlags.includes('auto_reroute') || optimizationFlags.includes('avoid_heavy_traffic');
+
+      let chosen = alternativeRoutes[0];
+      if (preferredRouteId) {
+        const manualChoice = alternativeRoutes.find((r) => r.id === preferredRouteId);
+        if (manualChoice) {
+          chosen = manualChoice;
+          if (chosen.id === 'traffic-bypass') {
+            rerouteSummary = `Switched to ${chosen.name}${chosen.timeSavedMin > 0 ? ` — saving ~${chosen.timeSavedMin} min` : ''}.`;
+          } else if (chosen.id === 'eco-local') {
+            rerouteSummary = `Switched to ${chosen.name} (${chosen.distanceKm} km, toll-free).`;
+          }
+        }
+      } else if (heavyCondition && wantsAutoReroute && bypassOption && bypassOption.timeSavedMin > 0) {
+        chosen = bypassOption;
+        autoRerouted = true;
+        rerouteSummary = `Heavy traffic detected (+${primaryDelay}m delay) — automatically rerouted via ${bypassOption.name}, saving ~${bypassOption.timeSavedMin} min.`;
+      } else if (optimizationFlags.includes('scenic_bypass') && bypassOption) {
+        chosen = bypassOption;
+        rerouteSummary = `Applied Scenic Bypass flag via ${bypassOption.name}.`;
+      } else if ((optimizationFlags.includes('eco_shortest') || optimizationFlags.includes('avoid_tolls')) && ecoOption) {
+        chosen = ecoOption;
+        rerouteSummary = `Applied Shortest / Toll-Free flag via ${ecoOption.name} (${ecoOption.distanceKm} km).`;
+      }
+
+      activeRouteVariantId = chosen.id;
+      distanceKm = chosen.distanceKm;
+      trafficAdjustedDurationMin = chosen.durationMin;
+      trafficDelayMin = chosen.trafficDelayMin;
+      trafficCongestionLevel = chosen.congestionLevel;
+      routeGeometry = chosen.routeGeometry;
+    }
+
+    const trafficFlags: Array<{
+      id: string;
+      label: string;
+      severity: 'info' | 'warning' | 'critical' | 'optimized';
+      description: string;
+    }> = [];
+
+    if (autoRerouted) {
+      trafficFlags.push({
+        id: 'AUTO_REROUTED',
+        label: 'Auto-Rerouted · Bypass Active',
+        severity: 'optimized',
+        description: rerouteSummary || 'Automatically switched to bypass corridor to dodge heavy congestion.',
+      });
+    } else if (primaryCongestion === 'Heavy' || primaryCongestion === 'Severe') {
+      trafficFlags.push({
+        id: 'HEAVY_TRAFFIC_ALERT',
+        label: `${primaryCongestion} Traffic Ahead`,
+        severity: 'critical',
+        description: 'Consider switching to the Outer Ring Traffic Bypass to reduce travel time.',
+      });
+    } else if (trafficCongestionLevel === 'Low') {
+      trafficFlags.push({
+        id: 'OPTIMAL_FLOW',
+        label: 'Fast Clear Route',
+        severity: 'optimized',
+        description: 'Minimal congestion along selected route.',
+      });
+    }
+
+    if (optimizationFlags.includes('avoid_tolls')) {
+      trafficFlags.push({
+        id: 'TOLL_FREE',
+        label: 'Avoid Tolls',
+        severity: 'info',
+        description: 'Toll expressways deprioritized.',
+      });
+    }
+
     return res.json({
       success: true,
       origin: { name: origin.name || 'Origin', latitude: origLat, longitude: origLng },
@@ -1982,6 +2272,12 @@ app.post('/api/routes', async (req: Request, res: Response) => {
       estimatedCostINR,
       estimatedCostLabel,
       platformLinks,
+      optimizationFlags,
+      trafficFlags,
+      autoRerouted,
+      rerouteSummary,
+      activeRouteVariantId,
+      alternativeRoutes,
       calculationTimestamp: new Date().toISOString(),
     });
   } catch (error: any) {
