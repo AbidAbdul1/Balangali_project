@@ -39,6 +39,8 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
   const originMarkerRef = useRef<google.maps.Marker | null>(null);
   const destinationMarkersRef = useRef<google.maps.Marker[]>([]);
   const polylineRef = useRef<google.maps.Polyline | null>(null);
+  const polylineCasingRef = useRef<google.maps.Polyline | null>(null);
+  const altPolylinesRef = useRef<google.maps.Polyline[]>([]);
   const trafficLayerRef = useRef<google.maps.TrafficLayer | null>(null);
   const infoWindowRef = useRef<google.maps.InfoWindow | null>(null);
 
@@ -261,7 +263,7 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
     destinationMarkersRef.current = newMarkers;
   }, [destinations, selectedDestination, isGoogleMapsReady, onSelectDestination]);
 
-  // 5. Render Route Polyline
+  // 5. Render Route Polyline (Crisp Navigation Blue + Subtle Alternate Corridors)
   useEffect(() => {
     if (!googleMapRef.current || !(window as any).google?.maps) return;
     const gmaps = (window as any).google.maps;
@@ -270,29 +272,57 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
       polylineRef.current.setMap(null);
       polylineRef.current = null;
     }
+    if (polylineCasingRef.current) {
+      polylineCasingRef.current.setMap(null);
+      polylineCasingRef.current = null;
+    }
+    altPolylinesRef.current.forEach((p) => p.setMap(null));
+    altPolylinesRef.current = [];
 
     if (activeRoute && activeRoute.routeGeometry && activeRoute.routeGeometry.length > 0) {
-      const path = activeRoute.routeGeometry.map(([lat, lng]) => ({ lat, lng }));
-      const congestionColor =
-        activeRoute.travelMode === 'flight'
-          ? '#4f46e5'
-          : activeRoute.trafficCongestionLevel === 'Severe'
-          ? '#dc2626'
-          : activeRoute.trafficCongestionLevel === 'Heavy'
-          ? '#ea580c'
-          : activeRoute.trafficCongestionLevel === 'Moderate'
-          ? '#d97706'
-          : '#16a34a';
+      // Draw inactive alternative corridors underneath in subtle pale blue
+      if (Array.isArray(activeRoute.alternativeRoutes)) {
+        activeRoute.alternativeRoutes.forEach((alt) => {
+          if (alt.id === activeRoute.activeRouteVariantId || !alt.routeGeometry?.length) return;
+          const altPath = alt.routeGeometry.map(([lat, lng]) => ({ lat, lng }));
+          const altLine = new gmaps.Polyline({
+            path: altPath,
+            geodesic: true,
+            strokeColor: '#93c5fd',
+            strokeOpacity: 0.65,
+            strokeWeight: 4,
+            zIndex: 1,
+            map: googleMapRef.current,
+          });
+          altPolylinesRef.current.push(altLine);
+        });
+      }
 
-      const polyline = new gmaps.Polyline({
+      const path = activeRoute.routeGeometry.map(([lat, lng]) => ({ lat, lng }));
+
+      // Outer deep blue casing for crisp contrast on road & satellite maps
+      const casing = new gmaps.Polyline({
         path,
         geodesic: true,
-        strokeColor: congestionColor,
+        strokeColor: '#1d4ed8',
         strokeOpacity: 0.9,
-        strokeWeight: 5,
+        strokeWeight: 8,
+        zIndex: 2,
         map: googleMapRef.current,
       });
 
+      // Inner bright navigation blue travelling route
+      const polyline = new gmaps.Polyline({
+        path,
+        geodesic: true,
+        strokeColor: '#3b82f6',
+        strokeOpacity: 1.0,
+        strokeWeight: 5,
+        zIndex: 3,
+        map: googleMapRef.current,
+      });
+
+      polylineCasingRef.current = casing;
       polylineRef.current = polyline;
     }
   }, [activeRoute, isGoogleMapsReady]);
@@ -473,21 +503,27 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
       {(showTrafficLayer || activeRoute) && (
         <div className="absolute bottom-3 left-3 z-20 bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-xl border border-slate-200 shadow-sm flex flex-wrap items-center gap-2.5 text-[10.5px]">
           {activeRoute && (
-            <span className="font-bold text-slate-900">
-              Route Traffic:{' '}
-              <span
-                className={
-                  activeRoute.trafficCongestionLevel === 'Severe' || activeRoute.trafficCongestionLevel === 'Heavy'
-                    ? 'text-rose-600'
-                    : activeRoute.trafficCongestionLevel === 'Moderate'
-                    ? 'text-amber-600'
-                    : 'text-emerald-600'
-                }
-              >
-                {activeRoute.trafficCongestionLevel}
+            <>
+              <span className="flex items-center gap-1.5 font-bold text-blue-700">
+                <span className="w-3 h-1.5 rounded-full bg-blue-500 border border-blue-700 inline-block" />
+                <span>Route</span>
               </span>
-              {activeRoute.trafficDelayMin > 0 ? ` (+${activeRoute.trafficDelayMin}m delay)` : ' (On time)'}
-            </span>
+              <span className="font-bold text-slate-900">
+                Traffic:{' '}
+                <span
+                  className={
+                    activeRoute.trafficCongestionLevel === 'Severe' || activeRoute.trafficCongestionLevel === 'Heavy'
+                      ? 'text-rose-600'
+                      : activeRoute.trafficCongestionLevel === 'Moderate'
+                      ? 'text-amber-600'
+                      : 'text-emerald-600'
+                  }
+                >
+                  {activeRoute.trafficCongestionLevel}
+                </span>
+                {activeRoute.trafficDelayMin > 0 ? ` (+${activeRoute.trafficDelayMin}m delay)` : ' (On time)'}
+              </span>
+            </>
           )}
           <span className="flex items-center gap-1 text-slate-600">
             <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" /> Fast
