@@ -53,7 +53,7 @@ export interface BudgetGroupPanelProps {
 const ACTIVE_ROOM_STORAGE_KEY = 'travelmate_active_room_id';
 
 function getOrCreateSessionRoomId(itineraryId?: string): string {
-  if (itineraryId && itineraryId !== 'trip-pilot-vijayawada-classic') {
+  if (itineraryId && itineraryId !== 'trip-pilot-vijayawada-classic' && itineraryId !== 'itinerary-user') {
     return itineraryId;
   }
   try {
@@ -91,7 +91,12 @@ export const BudgetGroupPanel: React.FC<BudgetGroupPanelProps> = ({
   const hasAutoJoinedFromUrlRef = useRef<boolean>(false);
 
   useEffect(() => {
-    if (itinerary?.id && itinerary.id !== 'trip-pilot-vijayawada-classic' && itinerary.id !== activeTripId) {
+    if (
+      itinerary?.id &&
+      itinerary.id !== 'trip-pilot-vijayawada-classic' &&
+      itinerary.id !== 'itinerary-user' &&
+      itinerary.id !== activeTripId
+    ) {
       setActiveTripId(itinerary.id);
       try {
         localStorage.setItem(ACTIVE_ROOM_STORAGE_KEY, itinerary.id);

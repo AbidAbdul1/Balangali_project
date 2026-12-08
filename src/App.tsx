@@ -169,7 +169,10 @@ export default function App() {
     setIsAuthModalOpen(true);
   };
 
-  const handleAuthSuccess = (user: AuthUser, _token: string) => {
+  const handleAuthSuccess = (user: AuthUser, token: string) => {
+    try {
+      if (token) localStorage.setItem('travelmate_auth_token', token);
+    } catch {}
     setCurrentUser(user);
     setIsAuthModalOpen(false);
     showToast(`Welcome back, ${user.name}!`);
@@ -177,7 +180,8 @@ export default function App() {
 
   const handleLogout = async () => {
     try {
-      await fetch('/api/auth/logout', { method: 'POST' });
+      await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+      localStorage.removeItem('travelmate_auth_token');
     } catch {
       // ignore
     }
@@ -187,12 +191,31 @@ export default function App() {
 
   // 1. Initial Load: Auto-detect traveler's GPS/IP location, fetch local weather & saved trips
   useEffect(() => {
-    // Check existing authentication session
-    fetch('/api/auth/me')
+    // Check existing authentication session (including after Google OAuth redirect)
+    const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+    const fromGoogle = params?.get('auth') === 'google_success';
+    if (fromGoogle && params) {
+      params.delete('auth');
+      const nextUrl = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ''}`;
+      window.history.replaceState({}, '', nextUrl);
+    }
+
+    const token = (() => {
+      try { return localStorage.getItem('travelmate_auth_token'); } catch { return null; }
+    })();
+
+    fetch('/api/auth/me', {
+      credentials: 'include',
+      cache: 'no-store',
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    })
       .then((res) => res.json())
       .then((data) => {
         if (data.success && data.authenticated && data.user) {
           setCurrentUser(data.user);
+          if (fromGoogle) {
+            showToast(`Signed in with Google as ${data.user.name}!`);
+          }
         }
       })
       .catch(() => {});

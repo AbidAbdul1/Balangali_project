@@ -102,6 +102,16 @@ export const TripWorkflowHeader: React.FC<TripWorkflowHeaderProps> = ({
   const [isDetectingGps, setIsDetectingGps] = useState(false);
   const [isMapPickerOpen, setIsMapPickerOpen] = useState(false);
   const [showDetailsStrip, setShowDetailsStrip] = useState(false);
+  const [daysInput, setDaysInput] = useState<string>(String(tripDurationDays));
+  const [travellersInput, setTravellersInput] = useState<string>(String(travelersCount));
+
+  useEffect(() => {
+    setDaysInput(String(tripDurationDays));
+  }, [tripDurationDays]);
+
+  useEffect(() => {
+    setTravellersInput(String(travelersCount));
+  }, [travelersCount]);
 
   const barRef = useRef<HTMLDivElement | null>(null);
 
@@ -464,51 +474,83 @@ export const TripWorkflowHeader: React.FC<TripWorkflowHeaderProps> = ({
               </div>
             </div>
 
-            {/* 4. Duration Days */}
+            {/* 4. Duration Days — Direct Numeric Entry */}
             <div className="bg-slate-50/80 border border-slate-200/80 focus-within:border-indigo-400 focus-within:bg-white rounded-2xl px-4 py-2.5 transition-all">
               <label className="block text-[11px] font-semibold text-slate-500 mb-1 whitespace-nowrap" htmlFor="nj-trip-days">
-                {t('howManyDays', 'Duration')}
+                {t('howManyDays', 'How many days?')}
               </label>
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-2">
                 <span className="w-7 h-7 rounded-xl bg-purple-100/80 text-purple-600 flex items-center justify-center shrink-0">
                   <Clock className="w-3.5 h-3.5" />
                 </span>
-                <select
+                <input
                   id="nj-trip-days"
-                  value={tripDurationDays}
-                  onChange={(e) => onUpdateDurationDays?.(Number(e.target.value))}
-                  className="w-full min-w-0 bg-transparent text-sm font-bold text-slate-900 focus:outline-none cursor-pointer"
-                >
-                  {[1, 2, 3, 4, 5, 6, 7, 10, 14].map((d) => (
-                    <option key={d} value={d}>
-                      {d} {d === 1 ? 'day' : 'days'}
-                    </option>
-                  ))}
-                </select>
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  max={90}
+                  step={1}
+                  placeholder="1"
+                  value={daysInput}
+                  onChange={(e) => {
+                    const raw = e.target.value;
+                    setDaysInput(raw);
+                    const parsed = parseInt(raw, 10);
+                    if (!isNaN(parsed) && parsed >= 1) {
+                      onUpdateDurationDays?.(Math.min(90, parsed));
+                    }
+                  }}
+                  onBlur={() => {
+                    const parsed = parseInt(daysInput, 10);
+                    const normalized = !isNaN(parsed) && parsed >= 1 ? Math.min(90, parsed) : 1;
+                    setDaysInput(String(normalized));
+                    onUpdateDurationDays?.(normalized);
+                  }}
+                  className="w-full min-w-0 bg-transparent text-sm font-bold text-slate-900 placeholder-slate-400 focus:outline-none"
+                />
+                <span className="text-xs font-semibold text-slate-400 shrink-0 select-none">
+                  {Number(daysInput) === 1 ? 'day' : 'days'}
+                </span>
               </div>
             </div>
 
-            {/* 5. Travellers */}
+            {/* 5. Travellers — Direct Numeric Entry */}
             <div className="bg-slate-50/80 border border-slate-200/80 focus-within:border-indigo-400 focus-within:bg-white rounded-2xl px-4 py-2.5 transition-all">
               <label className="block text-[11px] font-semibold text-slate-500 mb-1 whitespace-nowrap" htmlFor="nj-travellers">
-                {t('howManyTravelers', 'Travellers')}
+                {t('howManyTravelers', 'How many travellers?')}
               </label>
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-2">
                 <span className="w-7 h-7 rounded-xl bg-blue-100/80 text-blue-600 flex items-center justify-center shrink-0">
                   <Users className="w-3.5 h-3.5" />
                 </span>
-                <select
+                <input
                   id="nj-travellers"
-                  value={travelersCount}
-                  onChange={(e) => onUpdateTravelersCount?.(Number(e.target.value))}
-                  className="w-full min-w-0 bg-transparent text-sm font-bold text-slate-900 focus:outline-none cursor-pointer"
-                >
-                  {[1, 2, 3, 4, 5, 6, 8, 10, 12].map((n) => (
-                    <option key={n} value={n}>
-                      {n} {n === 1 ? 'traveller' : 'travellers'}
-                    </option>
-                  ))}
-                </select>
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  max={50}
+                  step={1}
+                  placeholder="1"
+                  value={travellersInput}
+                  onChange={(e) => {
+                    const raw = e.target.value;
+                    setTravellersInput(raw);
+                    const parsed = parseInt(raw, 10);
+                    if (!isNaN(parsed) && parsed >= 1) {
+                      onUpdateTravelersCount?.(Math.min(50, parsed));
+                    }
+                  }}
+                  onBlur={() => {
+                    const parsed = parseInt(travellersInput, 10);
+                    const normalized = !isNaN(parsed) && parsed >= 1 ? Math.min(50, parsed) : 1;
+                    setTravellersInput(String(normalized));
+                    onUpdateTravelersCount?.(normalized);
+                  }}
+                  className="w-full min-w-0 bg-transparent text-sm font-bold text-slate-900 placeholder-slate-400 focus:outline-none"
+                />
+                <span className="text-xs font-semibold text-slate-400 shrink-0 select-none">
+                  {Number(travellersInput) === 1 ? 'traveller' : 'travellers'}
+                </span>
               </div>
             </div>
 

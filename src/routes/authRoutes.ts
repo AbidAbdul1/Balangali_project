@@ -262,10 +262,28 @@ authRouter.post('/auth/reset-password', (req: Request, res: Response) => {
   return res.json({ success: true, message: 'Password updated successfully. Please sign in.' });
 });
 
+// Resolve exact OAuth 2.0 callback URI consistently across localhost and HTTPS proxies (Render/Railway/etc.)
+function resolveGoogleRedirectUri(req: Request): string {
+  const configured = process.env.GOOGLE_REDIRECT_URI?.trim();
+  if (configured) {
+    return configured.replace(/\/+$/, '');
+  }
+  const forwardedHost = String(req.headers['x-forwarded-host'] || '').split(',')[0].trim();
+  const host = forwardedHost || req.get('host') || 'localhost:3000';
+  const isLocal = /^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(host);
+  const forwardedProto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim();
+  const proto = isLocal ? (req.protocol || 'http') : (forwardedProto || 'https');
+  return `${proto}://${host}/api/auth/google/callback`;
+}
+
 // Google OAuth 2.0 Sign-In
-authRouter.get('/auth/google/status', (_req: Request, res: Response) => {
+authRouter.get('/auth/google/status', (req: Request, res: Response) => {
   const enabled = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
-  return res.json({ success: true, enabled });
+  return res.json({
+    success: true,
+    enabled,
+    redirectUri: resolveGoogleRedirectUri(req),
+  });
 });
 
 authRouter.get('/auth/google', (req: Request, res: Response) => {
@@ -276,8 +294,12 @@ authRouter.get('/auth/google', (req: Request, res: Response) => {
   }
 
   const state = crypto.randomBytes(16).toString('hex');
-  const redirectUri = `${req.protocol}://${req.get('host')}/api/auth/google/callback`;
-  res.setHeader('Set-Cookie', `tm_oauth_state=${state}; Path=/; HttpOnly; SameSite=Lax; Max-Age=600`);
+  const redirectUri = resolveGoogleRedirectUri(req);
+  const isHttps = redirectUri.startsWith('https://');
+  res.setHeader(
+    'Set-Cookie',
+    `tm_oauth_state=${state}; Path=/; HttpOnly; SameSite=Lax;${isHttps ? ' Secure;' : ''} Max-Age=600`
+  );
 
   const params = new URLSearchParams({
     client_id: clientId,
@@ -304,7 +326,8 @@ authRouter.get('/auth/google/callback', async (req: Request, res: Response) => {
 
     const clientId = process.env.GOOGLE_CLIENT_ID || '';
     const clientSecret = process.env.GOOGLE_CLIENT_SECRET || '';
-    const redirectUri = `${req.protocol}://${req.get('host')}/api/auth/google/callback`;
+    const redirectUri = resolveGoogleRedirectUri(req);
+    const isHttps = redirectUri.startsWith('https://');
 
     const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
       method: 'POST',
@@ -329,27 +352,46 @@ authRouter.get('/auth/google/callback', async (req: Request, res: Response) => {
     const profile = await userRes.json();
     const email = String(profile.email || '').toLowerCase();
     const name = String(profile.name || email.split('@')[0] || 'Google User');
+    const picture = String(profile.picture || '');
 
     if (!email) {
       return res.status(400).send('Google profile did not include an email address.');
     }
 
-    let user = db.prepare('SELECT id FROM users WHERE email = ?').get(email) as any;
+    let user = db.prepare('SELECT id, preferences_json FROM users WHERE email = ?').get(email) as any;
     if (!user) {
       const id = `usr_${crypto.randomUUID()}`;
       const randomSecret = crypto.randomBytes(24).toString('hex');
       db.prepare(
         'INSERT INTO users (id, name, email, password_hash, preferences_json, created_at) VALUES (?, ?, ?, ?, ?, ?)'
-      ).run(id, name, email, hashPassword(randomSecret), JSON.stringify({ authProvider: 'google' }), new Date().toISOString());
+      ).run(
+        id,
+        name,
+        email,
+        hashPassword(randomSecret),
+        JSON.stringify({ authProvider: 'google', avatarUrl: picture }),
+        new Date().toISOString()
+      );
       user = { id };
+    } else if (picture) {
+      try {
+        const existingPrefs = JSON.parse(user.preferences_json || '{}');
+        if (!existingPrefs.avatarUrl) {
+          existingPrefs.avatarUrl = picture;
+          db.prepare('UPDATE users SET preferences_json = ? WHERE id = ?').run(JSON.stringify(existingPrefs), user.id);
+        }
+      } catch {
+        // ignore parse error
+      }
     }
 
     const session = createSession(user.id);
+    const secureFlag = isHttps ? ' Secure;' : '';
     res.setHeader('Set-Cookie', [
-      `tm_session=${encodeURIComponent(session.token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=604800`,
-      'tm_oauth_state=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0',
+      `tm_session=${encodeURIComponent(session.token)}; Path=/; HttpOnly; SameSite=Lax;${secureFlag} Max-Age=604800`,
+      `tm_oauth_state=; Path=/; HttpOnly; SameSite=Lax;${secureFlag} Max-Age=0`,
     ]);
-    return res.redirect('/');
+    return res.redirect('/?auth=google_success');
   } catch (err: any) {
     console.error('Google OAuth callback error:', err);
     return res.status(500).send('Google Sign-In failed.');
